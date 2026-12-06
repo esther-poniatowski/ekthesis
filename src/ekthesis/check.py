@@ -30,6 +30,7 @@ from .audiences import (
     record_findings,
     run_findings,
 )
+from .errors import ResourceError
 from .findings import Finding
 from .layout import FieldPath, SchemaLayout
 from .positions import parse, position
@@ -38,15 +39,20 @@ from .rules import (
     CONTRACT_RULES,
     LAYOUT_RULES,
     SCHEMA_CONFORMANCE,
+    SCHEMA_LAYOUT,
     BoundRecord,
     distinct_keys,
     schema_conformance,
+    schema_layout,
 )
 
 SKIPPED_ON_UNKNOWN_CONTRACT: tuple[str, ...] = tuple(
     dict.fromkeys(rule.identifier for rules in CONTRACT_RULES.values() for rule in rules)
 )
 """Rules that a record naming no known contract is not checked by: the rules of every contract."""
+
+STOPPING_RULES: tuple[str, ...] = (SCHEMA_CONFORMANCE.identifier, SCHEMA_LAYOUT.identifier)
+"""Rules whose finding stops the check of a record, which then skips the rules of its contract."""
 
 
 @dataclass(frozen=True)
@@ -68,9 +74,9 @@ class RecordReport:
         ancestor of that node.
     skipped : tuple of str
         Identifiers of the rules that were not applied to the record, empty when every rule was
-        applied. A record that breaks `schema-conformance` skips the other rules of its contract,
-        and a record that cannot be read, or names no known contract, skips the rules of every
-        contract.
+        applied. A record that breaks `schema-conformance` or `schema-layout` skips the other rules
+        of its contract, and a record that cannot be read, or names no known contract, skips the
+        rules of every contract.
     contract : str or None
         Contract that the record names in its field `_schema`, known or not, or `None` when the
         record cannot be read or names none.
@@ -83,9 +89,15 @@ class RecordReport:
     contract: str | None = None
 
     @property
-    def breaks_schema(self) -> bool:
-        """Whether the record cannot be read or breaks its schema, so that its check is partial."""
-        return any(finding.rule == SCHEMA_CONFORMANCE.identifier for finding in self.findings)
+    def stopping_rule(self) -> str | None:
+        """
+        Return the rule whose finding stopped the check of the record, so that the check is
+        partial: `schema-conformance` when the record cannot be read or breaks its schema, and
+        `schema-layout` when the check cannot read the schema of its contract. Return `None` when
+        no rule stopped the check.
+        """
+        found = {finding.rule for finding in self.findings}
+        return next((rule for rule in STOPPING_RULES if rule in found), None)
 
 
 @dataclass(frozen=True)
@@ -155,7 +167,12 @@ class Checker:
         ]
 
     def _read(self, path: Path) -> _Reading:
-        """Read the record at `path`, and check it alone."""
+        """
+        Read the record at `path`, and check it alone.
+
+        A schema that the check cannot read yields a finding of `schema-layout` on the record,
+        instead of ending the run, so that the other records of the run are still checked.
+        """
         try:
             data, node = parse(path)
         except (OSError, UnicodeDecodeError, yaml.YAMLError) as error:
@@ -171,15 +188,20 @@ class Checker:
         contract = named if isinstance(named, str) else None
         findings = list(schema_conformance(path, data, self.resources.schemas))
         audience = None
-        if not findings:
-            if contract in AUDIENCE_CONTRACTS:
-                audience = read_audience(path, data)
-                findings.extend(record_findings(audience))
-            elif contract is not None and contract in LAYOUT_RULES:
-                findings.extend(self._layout_findings(path, data, contract))
+        identifier = None
+        try:
+            identifier = self._identifier(data)
+            if not findings:
+                if contract in AUDIENCE_CONTRACTS:
+                    audience = read_audience(path, data)
+                    findings.extend(record_findings(audience))
+                elif contract is not None and contract in LAYOUT_RULES:
+                    findings.extend(self._layout_findings(path, data, contract))
+        except ResourceError as error:
+            findings.append(schema_layout(path, contract, error))
         report = RecordReport(
             path,
-            self._identifier(data),
+            identifier,
             (
                 *distinct_keys(path, node),
                 *(_located(finding, node) for finding in findings),
@@ -197,7 +219,7 @@ class Checker:
 
     def _skipped(self, contract: str | None, findings: list[Finding]) -> tuple[str, ...]:
         """Return the rules skipped on a record of `contract` with the findings `findings`."""
-        if all(finding.rule != SCHEMA_CONFORMANCE.identifier for finding in findings):
+        if all(finding.rule not in STOPPING_RULES for finding in findings):
             return ()
         if contract is None or self.resources.schemas.get(contract) is None:
             return SKIPPED_ON_UNKNOWN_CONTRACT

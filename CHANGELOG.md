@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- The rule `schema-layout` of `ekthesis check` reports a record whose schema declares annotations that the check cannot read, such as one role held by two fields, or a role that a rule of its contract requires and no field holds. The record skips the rules of its contract, the SARIF log declares the run incomplete, and the other records of the run are still checked, where the error of the schema ended the run before. When the schemas or the registries of Ekthesis cannot be read, the command checks no record: the SARIF log holds a failed run without results, whose notification states the error, the text format writes the error on the standard error, and the exit status is 1.
 - The rule `distinct-keys` of `ekthesis check` reports a key that a mapping of a record repeats, at the repeated key, whatever the contract of the record. The YAML parser keeps the last of two equal keys and drops the earlier value, so the rule reads the node tree of the record.
 - `ekthesis check` and `ekthesis scope-table` take a folder in place of files: a folder stands for the YAML files that it holds directly, in name order.
 - The contract of an audience record, with its schema, its skeleton `data/skeletons/audience.yml`, and its export in the configuration of Kleisis. Its first version, `ekthesis:audience@1`, wrote its logical targets as text; it is retired, since every record has migrated to `ekthesis:audience@2`.

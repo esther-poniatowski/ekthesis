@@ -16,10 +16,13 @@ from typer.testing import CliRunner
 
 from ekthesis.check import Checker
 from ekthesis.cli import app
+from ekthesis.errors import ResourceError
 from ekthesis.layout import FieldPath
+from ekthesis.resources import Resources
 from ekthesis.rules import RULES
 from ekthesis.sarif import sarif_log
 
+from .defective_schema import DEFECTS, defective_schema
 from .other_contract import OTHER_CONTRACT, contract_without_rules
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -344,6 +347,56 @@ def test_record_of_any_contract_breaking_its_schema_makes_the_run_incomplete(
 def test_run_applying_every_rule_holds_no_invocation(in_fixtures: Path, record: str) -> None:
     """A complete run omits the invocations, which the profile leaves optional."""
     assert "invocations" not in single_run(sarif(record))
+
+
+@pytest.mark.parametrize("defect", DEFECTS)
+def test_schema_that_the_check_cannot_read_makes_the_run_incomplete(
+    tmp_path: Path, defect: str
+) -> None:
+    """A record whose schema the check cannot read makes the run incomplete, and the notification
+    names the rule `schema-layout` and the rules skipped on the record."""
+    path = tmp_path / "record.yml"
+    path.write_text((FIXTURES / "valid.yml").read_text())
+    log = sarif_log(Checker(defective_schema(defect)).reports([path]), tmp_path)
+    assert violations(log) == []
+    assert [result["ruleId"] for result in results(log)] == ["schema-layout"]
+    invocations: list[Any] = single_run(log)["invocations"]  # type: ignore[assignment]
+    [invocation] = invocations
+    assert invocation["executionSuccessful"] is False
+    [notification] = invocation["toolExecutionNotifications"]
+    assert notification["message"]["text"].startswith(
+        "record.yml fails the rule schema-layout, so the rules unique-identifiers,"
+    )
+
+
+def test_check_without_resources_writes_a_failed_run(
+    in_fixtures: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """
+    A check that cannot read the resources of ekthesis checks no record: the SARIF log holds a
+    failed run whose notification states the error, and no results, and the exit status is 1.
+
+    The text format writes the error, with the same exit status.
+    """
+
+    def unreadable() -> Resources:
+        raise ResourceError("planted defect of a schema")
+
+    monkeypatch.setattr("ekthesis.cli.packaged_resources", unreadable)
+    code, output = run_check("--format", "sarif", "valid.yml")
+    log: JsonObject = json.loads(output)
+    assert code == 1
+    assert violations(log) == []
+    run = single_run(log)
+    assert "results" not in run
+    invocations: list[Any] = run["invocations"]  # type: ignore[assignment]
+    [invocation] = invocations
+    assert invocation["executionSuccessful"] is False
+    [notification] = invocation["toolExecutionNotifications"]
+    assert notification["message"]["text"].endswith("planted defect of a schema")
+    code, output = run_check("valid.yml")
+    assert code == 1
+    assert "error: cannot read the resources of ekthesis" in output
 
 
 # --- Output file -----------------------------------------------------------------------------------

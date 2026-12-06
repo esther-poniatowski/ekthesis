@@ -17,10 +17,12 @@ holds one run, whose results map the fields of each finding as follows:
   for the whole record;
 - `discriminator` onto `partialFingerprints["discriminator/v1"]`, when it is non-empty.
 
-A run holding a record that fails `schema-conformance` is incomplete, whatever the contract of the
-record, since no other rule reads that record. It then holds one invocation, whose
-`executionSuccessful` is false and which holds one notification of level `error` per such record.
-A complete run holds no invocation, which the profile leaves optional.
+A run holding a record that fails `schema-conformance` or `schema-layout` is incomplete, whatever
+the contract of the record, since no other rule of its contract reads that record. It then holds one
+invocation, whose `executionSuccessful` is false and which holds one notification of level `error`
+per such record. A run that checks nothing, because the schemas or the registries of `ekthesis`
+cannot be read, holds the same failed invocation, with one notification stating the error, and no
+results. A complete run holds no invocation, which the profile leaves optional.
 The gate alone writes `fingerprints` and `suppressions`, so the log holds neither.
 
 Functions
@@ -29,8 +31,8 @@ repository_path(path, root) -> str
     Path of a record relative to the root, in POSIX form.
 logical_name(resource, locus) -> str
     Name of a logical location, joining a resource and a locus.
-sarif_log(reports, root) -> dict
-    SARIF log of the reports of a check.
+sarif_log(reports, root, stopped) -> dict
+    SARIF log of the reports of a check, or of a check that could not start.
 
 Attributes
 ----------
@@ -45,7 +47,7 @@ from urllib.parse import quote
 from . import __version__
 from .check import RecordReport
 from .findings import Finding
-from .rules import RULES, SCHEMA_CONFORMANCE
+from .rules import RULES
 
 SARIF_SCHEMA = (
     "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json"
@@ -56,6 +58,9 @@ TOOL_NAME = "ekthesis"
 
 URI_BASE = "SRCROOT"
 """Base of every artifact URI, standing for the root of the consumer repository."""
+
+COLUMN_KIND = "unicodeCodePoints"
+"""Unit in which a region counts its columns."""
 
 JsonObject = dict[str, object]
 
@@ -102,7 +107,9 @@ def logical_name(resource: str, locus: str) -> str:
     return f"{escaped}#{locus}" if locus else escaped
 
 
-def sarif_log(reports: Iterable[RecordReport], root: Path) -> JsonObject:
+def sarif_log(
+    reports: Iterable[RecordReport], root: Path, stopped: str | None = None
+) -> JsonObject:
     """
     Return the SARIF log of the reports of one check, as a JSON object.
 
@@ -112,6 +119,9 @@ def sarif_log(reports: Iterable[RecordReport], root: Path) -> JsonObject:
         Report of each checked record, in the order of the check.
     root : Path
         Root of the repository, against which the path of each record is written.
+    stopped : str, optional
+        Why the check could not start; the log then holds a failed run without results, and
+        `reports` is not read.
 
     Returns
     -------
@@ -123,19 +133,36 @@ def sarif_log(reports: Iterable[RecordReport], root: Path) -> JsonObject:
     ValueError
         If a record lies outside `root`.
     """
+    if stopped is not None:
+        failed = _failed_run([stopped])
+        return {"version": "2.1.0", "$schema": SARIF_SCHEMA, "runs": [failed]}
     reports = list(reports)
     results = [
         _result(finding, _resource(report, root), repository_path(report.path, root))
         for report in reports
         for finding in report.findings
     ]
-    run: JsonObject = {"tool": {"driver": _driver()}}
-    partial = [report for report in reports if report.breaks_schema]
-    if partial:
-        run["invocations"] = [_failed_invocation(partial, root)]
-    run["columnKind"] = "unicodeCodePoints"
+    partial = [report for report in reports if report.stopping_rule is not None]
+    run = _failed_run([_stopped_text(report, root) for report in partial]) if partial else _run()
     run["results"] = results
     return {"version": "2.1.0", "$schema": SARIF_SCHEMA, "runs": [run]}
+
+
+def _run() -> JsonObject:
+    """Return a run of the driver `ekthesis` without invocation and without results."""
+    return {"tool": {"driver": _driver()}, "columnKind": COLUMN_KIND}
+
+
+def _failed_run(notifications: list[str]) -> JsonObject:
+    """Return a run declared incomplete by one failed invocation, with one notification of level
+    `error` per text of `notifications`, as the profile requires."""
+    invocation: JsonObject = {
+        "executionSuccessful": False,
+        "toolExecutionNotifications": [
+            {"level": "error", "message": {"text": text}} for text in notifications
+        ],
+    }
+    return {"tool": {"driver": _driver()}, "invocations": [invocation], "columnKind": COLUMN_KIND}
 
 
 def _driver() -> JsonObject:
@@ -154,23 +181,12 @@ def _driver() -> JsonObject:
     }
 
 
-def _failed_invocation(partial: list[RecordReport], root: Path) -> JsonObject:
-    """Declare a run holding records `partial` that break their schema, as the profile requires."""
-    return {
-        "executionSuccessful": False,
-        "toolExecutionNotifications": [
-            {
-                "level": "error",
-                "message": {
-                    "text": (
-                        f"{repository_path(report.path, root)} fails the rule "
-                        f"{SCHEMA_CONFORMANCE.identifier}, so {_skipped_text(report)}"
-                    )
-                },
-            }
-            for report in partial
-        ],
-    }
+def _stopped_text(report: RecordReport, root: Path) -> str:
+    """State the rule that stopped the check of a record, and the rules skipped on it."""
+    return (
+        f"{repository_path(report.path, root)} fails the rule {report.stopping_rule}, "
+        f"so {_skipped_text(report)}"
+    )
 
 
 def _skipped_text(report: RecordReport) -> str:

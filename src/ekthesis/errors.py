@@ -1,7 +1,9 @@
 """
 Errors raised by `ekthesis` when its own resources are defective.
 
-A defect of a checked record is reported as a finding, not raised.
+A defect of a checked record is reported as a finding, not raised. The check also reports a schema
+whose annotations it cannot read as a finding of the rule `schema-layout`, on each record of its
+contract, so that the error ends no run.
 
 Classes
 -------

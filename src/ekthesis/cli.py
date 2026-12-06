@@ -15,7 +15,8 @@ scope-table : Derive the scope table of audience records and write it (`-t`, `--
 The options follow the command-line conventions of the workspace. The root of the paths of a SARIF
 log is the option `-r`, `--root`, otherwise the environment variable `EKTHESIS_ROOT`, otherwise the
 working directory. Ekthesis reads no configuration file, so it searches no ancestor directory for
-one. The exit status is 0 without a blocking finding, 1 with one, and 2 on a usage error.
+one. The exit status is 0 without a blocking finding, 1 with one or when `check` cannot read the
+resources of ekthesis, and 2 on a usage error.
 
 See Also
 --------
@@ -26,12 +27,14 @@ typer.Typer
 import json
 from enum import StrEnum
 from pathlib import Path
+from typing import NoReturn
 
 import typer
 
 from . import info, __version__
 from .audiences import AUDIENCE_CONTRACT, AUDIENCE_CONTRACTS, load_audience
 from .check import Checker, RecordReport
+from .errors import ResourceError
 from .provenance import git_sources
 from .resources import packaged_resources
 from .sarif import repository_path, sarif_log
@@ -102,7 +105,16 @@ def cli_check(
     """Check argument, audience and constraints records, and exit with status 1 on an error."""
     paths = expand_paths(paths)
     base = _base(root, paths if output_format is OutputFormat.SARIF else [])
-    reports = Checker(packaged_resources()).reports(paths)
+    try:
+        resources = packaged_resources()
+    except ResourceError as error:
+        _stop(
+            f"cannot read the resources of ekthesis, so no record was checked: {error}",
+            output_format,
+            output,
+            base,
+        )
+    reports = Checker(resources).reports(paths)
     findings = [finding for report in reports for finding in report.findings]
     blocking = sum(finding.severity.blocking for finding in findings)
     summary = (
@@ -254,6 +266,24 @@ def _emit(
             typer.echo(line)
     else:
         _write(output, "".join(f"{line}\n" for line in lines))
+
+
+def _stop(reason: str, output_format: OutputFormat, output: Path | None, base: Path) -> NoReturn:
+    """
+    End a check that could not start, for `reason`, with the exit status 1.
+
+    The SARIF format writes a failed run, without results, whose notification states `reason`;
+    the text format writes `reason` to the standard error.
+    """
+    if output_format is OutputFormat.SARIF:
+        log = json.dumps(sarif_log([], base, stopped=reason), indent=2, ensure_ascii=False)
+        if output is None:
+            typer.echo(log)
+        else:
+            _write(output, f"{log}\n")
+    else:
+        typer.echo(f"error: {reason}", err=True)
+    raise typer.Exit(code=1)
 
 
 def _write(path: Path, text: str) -> None:

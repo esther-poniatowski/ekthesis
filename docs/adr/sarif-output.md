@@ -3,7 +3,7 @@ tags:
   - decision
 status: accepted
 created: 2026-10-31
-revised: 2026-11-01
+revised: 2026-12-06
 index: "[Architecture decisions](docs/adr/_index.md)"
 aliases:
   - SARIF output of the check
@@ -34,7 +34,7 @@ Otherwise the resource is `path:<path>`. The identifier is read even when the re
 
 **Rules.** The driver describes every rule of the check, with its summary and its severity as default level, whether or not the run reports a finding of that rule. ^rules
 
-**Completeness.** A record that cannot be read, or that fails `schema-conformance`, is checked by no other rule, since those rules read the record through the layout of its schema. A run that holds such a record is therefore incomplete. It declares one invocation whose `executionSuccessful` is `false`, with one notification of level `error` per such record, naming the record and the skipped rules. A run that applies every rule to every record writes no invocation, which the profile leaves optional. ^completeness
+**Completeness.** A record that cannot be read, or that fails `schema-conformance`, is checked by no other rule, since those rules read the record through the layout of its schema. A record whose schema declares a layout that the check cannot read, such as one role held by two fields, fails `schema-layout`, and is checked by no rule of its contract. A run that holds such a record is therefore incomplete. It declares one invocation whose `executionSuccessful` is `false`, with one notification of level `error` per such record, naming the record, the rule that it fails and the skipped rules. When the schemas or the registries of `ekthesis` cannot be read, the check reads no record: the log then holds the same failed invocation, with one notification stating the error, and no results, and the exit status is 1. A run that applies every rule to every record writes no invocation, which the profile leaves optional. ^completeness
 
 **Output path.** The option `-o`, `--output PATH` writes the output to a file, creating its missing parent directories, in place of the standard output. Under the command-line conventions of the workspace, it writes the text lines as well as the log. An output that cannot be written ends the command with the exit code 2, outside the exit statuses that a consumer declares, so the gate reports the check as failed. ^output
 

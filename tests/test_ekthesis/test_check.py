@@ -10,8 +10,11 @@ from typer.testing import CliRunner
 from ekthesis.check import Checker
 from ekthesis.cli import app
 from ekthesis.findings import Finding, Severity
+from ekthesis.layout import FieldPath
 from ekthesis.resources import packaged_resources
+from ekthesis.rules import CONTRACT_RULES
 
+from .defective_schema import DEFECTIVE_CONTRACT, DEFECTS, defective_schema
 from .other_contract import OTHER_CONTRACT, contract_without_rules
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -353,3 +356,26 @@ def test_an_audience_record_repeating_a_key_is_reported(checker: Checker, tmp_pa
     assert [(finding.rule, str(finding.field)) for finding in findings] == [
         ("distinct-keys", "identity.label")
     ]
+
+
+@pytest.mark.parametrize("defect", DEFECTS)
+def test_schema_that_the_check_cannot_read_yields_a_finding(defect: str) -> None:
+    """
+    A schema whose annotations the check cannot read yields one error of `schema-layout` on each
+    record of its contract, which skips the rules of its contract, instead of ending the run.
+
+    The other records of the run are still checked.
+    """
+    checker = Checker(defective_schema(defect))
+    other = FIXTURES / "constraints" / "valid" / "cosyne-submission.yml"
+    report, other_report = checker.reports([FIXTURES / "valid.yml", other])
+    [finding] = report.findings
+    assert (finding.rule, finding.field, finding.severity) == (
+        "schema-layout",
+        FieldPath(),
+        Severity.ERROR,
+    )
+    assert DEFECTIVE_CONTRACT in finding.message
+    assert report.stopping_rule == "schema-layout"
+    assert report.skipped == tuple(rule.identifier for rule in CONTRACT_RULES[DEFECTIVE_CONTRACT])
+    assert other_report.findings == ()

@@ -19,6 +19,8 @@ Functions
 ---------
 schema_conformance(path, record, catalog)
     The record names a known contract and validates against its schema.
+schema_layout(path, contract, error)
+    The schema of the contract of the record declares the layout that the check reads.
 distinct_keys(path, node)
     No mapping of the record repeats a key, read from its node tree.
 unique_identifiers(record)
@@ -48,9 +50,9 @@ CONSTRAINTS_RULES : tuple of Rule
 CONTRACT_RULES : Mapping of str to tuple of Rule
     The rules applied to a record of each contract once it conforms to its schema.
 RULES : tuple of Rule
-    Every rule of `ekthesis`, with its summary and the severity of its findings: the rules on
-    argument records, the rule on the units of a constraints record, the rules on audience
-    records, and the rules on a scope table.
+    Every rule of `ekthesis`, with its summary and the severity of its findings: the rules on the
+    schema of a record, the rules on argument records, the rule on the units of a constraints
+    record, the rules on audience records, and the rules on a scope table.
 RECORD_RULES : tuple of callables
     The rules applied to an argument record that conforms to its schema, in order.
 LAYOUT_RULES : Mapping of str to tuple of callables
@@ -83,6 +85,11 @@ CONSTRAINTS_CONTRACTS: tuple[str, ...] = (CONSTRAINTS_CONTRACT,)
 SCHEMA_CONFORMANCE = Rule(
     "schema-conformance",
     "The record names a known contract and validates against its schema.",
+    Severity.ERROR,
+)
+SCHEMA_LAYOUT = Rule(
+    "schema-layout",
+    "The schema of the contract of the record declares the layout that the check reads.",
     Severity.ERROR,
 )
 DISTINCT_KEYS = Rule(
@@ -175,6 +182,33 @@ def distinct_keys(path: Path, node: yaml.Node | None) -> Iterator[Finding]:
             discriminator=str(later.start_mark.line + 1),
             position=Position(later.start_mark.line + 1, later.start_mark.column + 1),
         )
+
+
+def schema_layout(path: Path, contract: str | None, error: ResourceError) -> Finding:
+    """
+    Return the finding of a record whose schema the check cannot read.
+
+    The schema of the contract of the record declares the layout of the record by its annotations,
+    such as the identifier of the record and the roles of its fields. A schema that breaks the form
+    of these annotations stops the check of the record, and the record skips the rules of its
+    contract. The other records of the run are still checked.
+
+    Parameters
+    ----------
+    path : Path
+        Path of the record file.
+    contract : str or None
+        Contract that the record names.
+    error : ResourceError
+        Error raised while reading the schema of that contract.
+    """
+    return Finding(
+        SCHEMA_LAYOUT.identifier,
+        path,
+        FieldPath(),
+        SCHEMA_LAYOUT.severity,
+        f"the check cannot read the schema of {contract}: {error}",
+    )
 
 
 def schema_conformance(path: Path, record: object, catalog: SchemaCatalog) -> Iterator[Finding]:
@@ -395,6 +429,7 @@ CONTRACT_RULES: Mapping[str, tuple[Rule, ...]] = {
 
 RULES: tuple[Rule, ...] = (
     SCHEMA_CONFORMANCE,
+    SCHEMA_LAYOUT,
     DISTINCT_KEYS,
     *EXPOSITION_RULES,
     UNIQUE_UNITS,
