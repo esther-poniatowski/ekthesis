@@ -142,7 +142,7 @@ $defs:
           x-target-contract: ['ekthesis:export']
           required: [id]
           not: {required: [unit]}
-          x-role: export-link
+          x-role: referenced-export
         title: Exports
         description: >-
           the logical targets of the exports of the sources whose units the ideas name, each a

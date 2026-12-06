@@ -11,7 +11,9 @@ declares the roles by the annotations below:
   items the field names, so that the field names an item of those collections;
 - `x-registry` on a field names the registry to which its value belongs;
 - `x-role` on a field names its role in the rules on sources: `source-bound`,
-  `relation-source` or `relation-target`.
+  `relation-source` or `relation-target`. The retained contract `ekthesis:exposition@1` also
+  declares `referenced-export` on each export that the record names, and `referenced-unit` on the
+  unit of an export that an idea names, which no rule reads.
 
 The keywords `x-identifier` and `x-units` belong to Anagraphe, which reads them with the same
 meaning, checks each declaration of `x-units`, and checks that each value of a field declaring it

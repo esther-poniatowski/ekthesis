@@ -46,6 +46,19 @@ def test_layout_reads_every_role_from_the_annotations() -> None:
     }
 
 
+def test_retained_layout_names_what_each_reference_designates() -> None:
+    """The retained contract marks each export that the record names and the unit of an export
+    that an idea names by roles that state what each field designates."""
+    layout = SchemaLayout.from_schema(RESOURCES.schemas.schemas[RETAINED])
+    assert {name: str(pattern) for name, pattern in layout.roles.items()} == {
+        "source-bound": "exposition.source-bound",
+        "referenced-export": f"exposition.exports{ITEM.value}",
+        "referenced-unit": f"ideas{ITEM.value}.unit",
+        "relation-source": f"relations{ITEM.value}.source",
+        "relation-target": f"relations{ITEM.value}.target",
+    }
+
+
 def test_layout_reads_the_references_of_a_constraints_record() -> None:
     """A field declaring `x-units` names an item of each collection that it lists."""
     layout = SchemaLayout.from_schema(RESOURCES.schemas.schemas["ekthesis:constraints@1"])
