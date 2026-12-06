@@ -19,14 +19,14 @@ targets:
 > [!QUESTION] Strategic question
 
 - **Source of the question**: *the record that states the strategic question, when a source states it*
-- **Explanans (object of study)**:
+- **Object of study**:
 - **Presupposition(s)**:
 - **Demonstrability**: 
 - **Reach**: 
 - **Relation to the project's question**: *the relation of the strategic question to the question of the project, as its source records it, or in words*
 
 > [!CHECK] Gate
-> - [ ] Is the *explanans* interesting for both audiences?
+> - [ ] Is the object of study interesting for both audiences?
 > - [ ] Does the question contain any presupposition that is subjective, or not admitted by the community?
 > - [ ] Is the question brief and memorable?
 
@@ -40,7 +40,7 @@ targets:
 
 | Domain                                                    | Instantiation              | Recorded phenomenon                              |
 | --------------------------------------------------------- | -------------------------- | ------------------------------------------------ |
-| *vision, audition, olfaction, semantics, task rules, etc* | *how the question applies* | *how the object of study or explanans manifests* |
+| *vision, audition, olfaction, semantics, task rules, etc* | *how the question applies* | *how the object of study manifests*              |
 
 > [!CHECK] Gate
 > - [ ] Is the gap recognizable by both audiences?
