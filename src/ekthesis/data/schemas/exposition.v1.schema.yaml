@@ -4,8 +4,9 @@
 # The keywords `x-registry` and `x-role` belong to ekthesis, whose decision on the argument record
 # states their meaning; `x-identifier`, `x-target-contract` and `x-units` belong to Anagraphe,
 # and `x-kind` to Ekphrasis. A field naming an item of the record lists under `x-units` the arrays
-# of the record whose items it may name. The audience, the glossary, a constraints record and each
-# export are named by logical targets; a source and a note of constraints keep their links.
+# of the record whose items it may name. The audience, the glossary, a constraints record, each
+# export and the unit of an export are named by logical targets; a source and a note of
+# constraints keep their links.
 $schema: https://json-schema.org/draft/2020-12/schema
 $id: exposition.v1.schema.yaml
 title: Exposition
@@ -188,15 +189,16 @@ $defs:
           with an optional anchor of a block or a heading
         examples: ['[Mixture input](../../definitions/mixture-input.md#^definition)']
       unit:
-        type: string
-        pattern: '^[a-z][a-z0-9-]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$'
-        x-kind: label
+        $ref: 'https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target'
+        x-target-contract: ['ekthesis:export']
+        required: [id, unit]
         x-role: referenced-unit
         title: Unit
         description: >-
-          for an idea referenced in an export, the identifier of its unit, which an export named by
-          the exposition holds
-        examples: [ans.mixture.gain-shift]
+          for an idea referenced in an export, the logical target of its unit inside an export that
+          the exposition names, a record of the retired contract `ekthesis:export@1`
+        examples:
+          - {id: project-export, unit: gain-shift}
       kind:
         $ref: '#/$defs/identifier'
         x-registry: authored-kinds

@@ -1,5 +1,5 @@
 # Record of the retained contract ekthesis:exposition@1: a referenced idea states no kind, and an
-# idea may name a unit of an export, which no rule reads any longer.
+# idea may name a unit of an export by a logical target, which no rule reads any longer.
 _schema: 'ekthesis:exposition@1'
 exposition:
   id: retained-poster
@@ -21,10 +21,10 @@ ideas:
     kind: illustration
   - id: gain-shift
     statement: The gain shifts the fixed points of the network.
-    unit: ans.mixture.gain-shift
+    unit: {id: project-export, unit: gain-shift}
   - id: rate-law
     statement: The rate law of the network.
-    unit: mod.mixture.rate.law
+    unit: {id: project-export, unit: rate-law}
 relations:
   - {source: plaid, relation: elaboration, target: mixture-input}
   - {source: mixture-input, relation: background, target: operations}

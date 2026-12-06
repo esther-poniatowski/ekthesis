@@ -236,6 +236,35 @@ def test_target_declares_the_contract_of_its_record(
     assert node["x-target-contract"] == contracts
 
 
+@pytest.mark.parametrize(
+    ("value", "valid"),
+    [
+        ({"id": "project-export", "unit": "gain-shift"}, True),
+        ({"repository": "lab", "id": "project-export", "unit": "gain-shift"}, True),
+        ("ans.mixture.gain-shift", False),
+        ({"id": "project-export"}, False),
+    ],
+)
+def test_unit_of_an_export_is_a_logical_target(
+    checker: Checker, tmp_path: Path, value: object, valid: bool
+) -> None:
+    """
+    An idea of the retained contract names a unit of an export by a logical target naming that
+    unit, typed by the contract of an export, in place of the dotted identifier of the unit.
+
+    Ekthesis resolves no target: `anagraphe targets check` reports a target naming no unit of an
+    export record.
+    """
+    record: dict[str, Any] = yaml.safe_load((FIXTURES / RETAINED).read_text())
+    [index] = [i for i, idea in enumerate(record["ideas"]) if idea["id"] == "gain-shift"]
+    record["ideas"][index]["unit"] = value
+    findings = {(f.rule, str(f.field)) for f in _check(checker, record, tmp_path)}
+    conformance = {f for f in findings if f[0] == "schema-conformance"}
+    assert conformance == (set() if valid else {("schema-conformance", f"ideas[{index}].unit")})
+    schema = packaged_resources().schemas.schemas["ekthesis:exposition@1"]
+    assert schema["$defs"]["idea"]["properties"]["unit"]["x-target-contract"] == ["ekthesis:export"]
+
+
 def _valid() -> dict[str, Any]:
     """Return the valid record, with its links rewritten from the folder of the planted records."""
     text = (FIXTURES / "valid.yml").read_text().replace("(sources/", "(../sources/")
