@@ -15,7 +15,7 @@ scope-table : Derive the scope table of audience records and write it (`-t`, `--
 The options follow the command-line conventions of the workspace. The root of the paths of a SARIF
 log is the option `-r`, `--root`, otherwise the environment variable `EKTHESIS_ROOT`, otherwise the
 working directory. Ekthesis reads no configuration file, so it searches no ancestor directory for
-one. The exit status is 0 without a blocking finding, 1 with one or when `check` cannot read the
+one. The exit status is 0 without a blocking finding, 1 with one or when a command cannot read the
 resources of ekthesis, and 2 on a usage error.
 
 See Also
@@ -36,7 +36,7 @@ from .audiences import AUDIENCE_CONTRACT, AUDIENCE_CONTRACTS, load_audience
 from .check import Checker, RecordReport
 from .errors import ResourceError
 from .provenance import git_sources
-from .resources import packaged_resources
+from .resources import Resources, packaged_resources
 from .sarif import repository_path, sarif_log
 from .scope_table import ScopeTable, underived
 
@@ -105,15 +105,7 @@ def cli_check(
     """Check argument, audience and constraints records, and exit with status 1 on an error."""
     paths = expand_paths(paths)
     base = _base(root, paths if output_format is OutputFormat.SARIF else [])
-    try:
-        resources = packaged_resources()
-    except ResourceError as error:
-        _stop(
-            f"cannot read the resources of ekthesis, so no record was checked: {error}",
-            output_format,
-            output,
-            base,
-        )
+    resources = _resources("no record was checked", output_format, output, base)
     reports = Checker(resources).reports(paths)
     findings = [finding for report in reports for finding in report.findings]
     blocking = sum(finding.severity.blocking for finding in findings)
@@ -149,7 +141,8 @@ def cli_scope_table(  # pylint: disable=too-many-arguments,too-many-positional-a
     """Derive the scope table of audience records, and write it or check it."""
     paths = expand_paths(paths)
     base = _base(root, [*paths, table] if output_format is OutputFormat.SARIF else [])
-    failing = _failing_records(paths)
+    resources = _resources("no table was derived", output_format, output, base)
+    failing = _failing_records(paths, resources)
     if failing:
         report = RecordReport(table, None, (underived(table, failing),))
         _emit([report], output_format, output, base, f"{table}: not derived")
@@ -205,16 +198,16 @@ def expand_paths(paths: list[Path]) -> list[Path]:
     return expanded
 
 
-def _failing_records(paths: list[Path]) -> int:
+def _failing_records(paths: list[Path], resources: Resources) -> int:
     """
-    Check the audience records `paths` as one run, and return how many of them hold an error.
+    Check the audience records `paths` as one run against `resources`, and return how many of
+    them hold an error.
 
     The findings themselves are left to `ekthesis check`, which reports each of them. A record
     naming a known contract other than the audience contract ends the command with the exit code
     2 of a usage error. A record naming no known contract fails `schema-conformance`, so it counts
     as a record holding an error.
     """
-    resources = packaged_resources()
     reports = Checker(resources).reports(paths)
     for report in reports:
         contract = report.contract
@@ -268,9 +261,29 @@ def _emit(
         _write(output, "".join(f"{line}\n" for line in lines))
 
 
+def _resources(
+    consequence: str, output_format: OutputFormat, output: Path | None, base: Path
+) -> Resources:
+    """
+    Return the packaged resources, or end the command when they cannot be read.
+
+    The command then reads no record: it reports the error with its `consequence` for the command
+    by `_stop`, and exits with the status 1.
+    """
+    try:
+        return packaged_resources()
+    except ResourceError as error:
+        _stop(
+            f"cannot read the resources of ekthesis, so {consequence}: {error}",
+            output_format,
+            output,
+            base,
+        )
+
+
 def _stop(reason: str, output_format: OutputFormat, output: Path | None, base: Path) -> NoReturn:
     """
-    End a check that could not start, for `reason`, with the exit status 1.
+    End a command that could not start, for `reason`, with the exit status 1.
 
     The SARIF format writes a failed run, without results, whose notification states `reason`;
     the text format writes `reason` to the standard error.

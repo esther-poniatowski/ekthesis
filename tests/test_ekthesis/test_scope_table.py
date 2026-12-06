@@ -15,7 +15,9 @@ from typer.testing import CliRunner
 
 from ekthesis.audiences import load_audience
 from ekthesis.cli import app
+from ekthesis.errors import ResourceError
 from ekthesis.provenance import public_location
+from ekthesis.resources import Resources
 from ekthesis.scope_table import HEADER, SCOPE_TABLE_CONTRACT, Row, ScopeTable
 
 from .pinned import PinnedFiles
@@ -487,3 +489,42 @@ def test_check_reads_a_folder_of_records(tmp_path: Path) -> None:
     result = CliRunner().invoke(app, ["check", str(folder), str(folder / VALID[0].name)])
     assert result.exit_code == 0, result.output
     assert f"{len(VALID)} records checked: 0 errors" in result.output
+
+
+@pytest.mark.parametrize("mode", [[], ["--check"]], ids=["write", "check"])
+def test_command_without_resources_writes_a_failed_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mode: list[str]
+) -> None:
+    """
+    A command that cannot read the resources of ekthesis derives no table: the SARIF log holds a
+    failed run whose notification states the error, and no results, and the exit status is 1, as
+    for `ekthesis check`.
+
+    The text format writes the error, with the same exit status, and the table is not written.
+    """
+
+    def unreadable() -> Resources:
+        raise ResourceError("planted defect of a schema")
+
+    monkeypatch.setattr("ekthesis.cli.packaged_resources", unreadable)
+    for path in VALID:
+        (tmp_path / path.name).write_text(path.read_text())
+    monkeypatch.chdir(tmp_path)
+    names = [path.name for path in VALID]
+    code, output = run(*names, "-t", "scope-table.yml", "--format", "sarif", *mode)
+    log = json.loads(output)
+    assert code == 1
+    assert violations(log) == []
+    [run_log] = log["runs"]
+    assert "results" not in run_log
+    [invocation] = run_log["invocations"]
+    assert invocation["executionSuccessful"] is False
+    [notification] = invocation["toolExecutionNotifications"]
+    assert notification["message"]["text"] == (
+        "cannot read the resources of ekthesis, so no table was derived: "
+        "planted defect of a schema"
+    )
+    code, output = run(*names, "-t", "scope-table.yml", *mode)
+    assert code == 1
+    assert "error: cannot read the resources of ekthesis" in output
+    assert not (tmp_path / "scope-table.yml").exists()

@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- `ekthesis scope-table` ends as `ekthesis check` does when the schemas or the registries of Ekthesis cannot be read, where it ended with an uncaught error: it derives no table, writes a failed run without results in the SARIF log, or the error on the standard error in the text format, and exits with the status 1.
 - The [decision on glossaries](docs/adr/glossaries.md) states that Onomasia owns glossaries, their entries and their checks, and that the record of an exposition names its glossary by a logical target. The decision keeps the options that its first version weighed, and marks its amendment.
 - **Breaking:** the field `ideas[].unit` of `ekthesis:exposition@1` holds the logical target of a unit of an export, `{id, unit}`, in place of the dotted identifier of that unit, such as `{id: project-export, unit: gain-shift}`. The target is typed by `x-target-contract: ['ekthesis:export']`, as each entry of `exports` is, and Anagraphe resolves it. No release has published the contract, so it changes in place, and no record outside Ekthesis holds the field.
 - The role of each export of `ekthesis:exposition@1` becomes `referenced-export`, in place of `export-link`, since the entry names its export by a logical target and no longer by a link. The name follows the role `referenced-unit` of the unit of an export that an idea names. No rule reads either role, so the validation of every record is unchanged.
