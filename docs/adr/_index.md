@@ -20,7 +20,7 @@ Records the decisions that later work on `ekthesis` must respect, so that a read
 
 - [Terminology, audience and project specifications](terminology-audience-project-specifications.md): assigns the mechanisms of glossaries and audiences, and each part of a project specification, to its owner
 - [Glossary entries apart from concepts](concepts-glossaries-notations.md): decides what an entry of a glossary holds, apart from the meaning of its concept
-- [Glossaries](glossaries.md): decides how a glossary refers to its concepts, binds a text and is checked
+- [Glossaries](glossaries.md): assigns glossaries to Onomasia, and decides how the record of an exposition names its glossary
 - [Audiences](audiences.md): decides what an audience record holds, and how other records name it
 - [Renaming of a symbol for a venue](symbol-renaming.md): decides how an artifact prints a symbol of its source in the convention of its venue
 
