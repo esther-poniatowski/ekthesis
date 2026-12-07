@@ -497,7 +497,7 @@ def test_command_without_resources_writes_a_failed_run(
 ) -> None:
     """
     A command that cannot read the resources of ekthesis derives no table: the SARIF log holds a
-    failed run whose notification states the error, and no results, and the exit status is 1, as
+    failed run whose notification states the error, and no results, and the exit status is 3, as
     for `ekthesis check`.
 
     The text format writes the error, with the same exit status, and the table is not written.
@@ -513,7 +513,7 @@ def test_command_without_resources_writes_a_failed_run(
     names = [path.name for path in VALID]
     code, output = run(*names, "-t", "scope-table.yml", "--format", "sarif", *mode)
     log = json.loads(output)
-    assert code == 1
+    assert code == 3
     assert violations(log) == []
     [run_log] = log["runs"]
     assert "results" not in run_log
@@ -525,6 +525,6 @@ def test_command_without_resources_writes_a_failed_run(
         "planted defect of a schema"
     )
     code, output = run(*names, "-t", "scope-table.yml", *mode)
-    assert code == 1
+    assert code == 3
     assert "error: cannot read the resources of ekthesis" in output
     assert not (tmp_path / "scope-table.yml").exists()

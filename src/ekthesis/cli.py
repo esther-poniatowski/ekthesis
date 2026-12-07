@@ -15,8 +15,14 @@ scope-table : Derive the scope table of audience records and write it (`-t`, `--
 The options follow the command-line conventions of the workspace. The root of the paths of a SARIF
 log is the option `-r`, `--root`, otherwise the environment variable `EKTHESIS_ROOT`, otherwise the
 working directory. Ekthesis reads no configuration file, so it searches no ancestor directory for
-one. The exit status is 0 without a blocking finding, 1 with one or when a command cannot read the
-resources of ekthesis, and 2 on a usage error.
+one.
+
+The exit statuses follow the command-line conventions of the workspace:
+
+- 0: the command succeeded;
+- 1: a check found a problem, such as a record holding an error or a stale scope table;
+- 2: the command line is wrong, such as a record outside the root, or the output cannot be written;
+- 3: the environment prevented the command, since the resources of ekthesis cannot be read.
 
 See Also
 --------
@@ -41,6 +47,9 @@ from .sarif import repository_path, sarif_log
 from .scope_table import ScopeTable, underived
 
 app = typer.Typer(add_completion=False, no_args_is_help=True)
+
+EXIT_ENVIRONMENT = 3
+"""Exit status of a command that the environment prevented, such as unreadable resources."""
 
 ROOT_VARIABLE = "EKTHESIS_ROOT"
 """Environment variable that names the root when the option `--root` is absent."""
@@ -268,7 +277,7 @@ def _resources(
     Return the packaged resources, or end the command when they cannot be read.
 
     The command then reads no record: it reports the error with its `consequence` for the command
-    by `_stop`, and exits with the status 1.
+    by `_stop`, and exits with the status 3 of an environment that prevented the command.
     """
     try:
         return packaged_resources()
@@ -283,7 +292,8 @@ def _resources(
 
 def _stop(reason: str, output_format: OutputFormat, output: Path | None, base: Path) -> NoReturn:
     """
-    End a command that could not start, for `reason`, with the exit status 1.
+    End a command that could not start, for `reason`, with the exit status 3 of an environment
+    that prevented the command.
 
     The SARIF format writes a failed run, without results, whose notification states `reason`;
     the text format writes `reason` to the standard error.
@@ -296,7 +306,7 @@ def _stop(reason: str, output_format: OutputFormat, output: Path | None, base: P
             _write(output, f"{log}\n")
     else:
         typer.echo(f"error: {reason}", err=True)
-    raise typer.Exit(code=1)
+    raise typer.Exit(code=EXIT_ENVIRONMENT)
 
 
 def _write(path: Path, text: str) -> None:

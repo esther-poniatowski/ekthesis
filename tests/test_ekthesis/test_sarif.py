@@ -374,7 +374,8 @@ def test_check_without_resources_writes_a_failed_run(
 ) -> None:
     """
     A check that cannot read the resources of ekthesis checks no record: the SARIF log holds a
-    failed run whose notification states the error, and no results, and the exit status is 1.
+    failed run whose notification states the error, and no results, and the exit status is 3, of an
+    environment that prevented the command.
 
     The text format writes the error, with the same exit status.
     """
@@ -385,7 +386,7 @@ def test_check_without_resources_writes_a_failed_run(
     monkeypatch.setattr("ekthesis.cli.packaged_resources", unreadable)
     code, output = run_check("--format", "sarif", "valid.yml")
     log: JsonObject = json.loads(output)
-    assert code == 1
+    assert code == 3
     assert violations(log) == []
     run = single_run(log)
     assert "results" not in run
@@ -395,7 +396,7 @@ def test_check_without_resources_writes_a_failed_run(
     [notification] = invocation["toolExecutionNotifications"]
     assert notification["message"]["text"].endswith("planted defect of a schema")
     code, output = run_check("valid.yml")
-    assert code == 1
+    assert code == 3
     assert "error: cannot read the resources of ekthesis" in output
 
 
