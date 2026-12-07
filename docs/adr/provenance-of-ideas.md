@@ -71,7 +71,7 @@ The present decision takes the last option.
 - The registry of rhetorical relations states, for each relation, its kind in Rhetorical Structure Theory and, if any, the class of the recorded relation that it requires.
 - A check verifies each reference, each authored kind against its registry, and each relation with an authored idea against [the admitted forms of a relation with an authored idea](#^authored-relations). It reports each relation between two referenced ideas that requires a class as unverified, under [the requirements of a relation on the sources](#^relation-requirements). The author and the reviewer judge whether an authored idea carries content about the subject of the exposition, and whether the sources record each unverified relation. No check computes these judgments.
 - The note on [exposition](../theory/exposition.md) states the concepts under the present rule, and reads an evidence as a presentational relation that requires a recorded support.
-- The [renaming of a symbol for a venue](symbol-renaming.md), the [glossaries](glossaries.md) and the [audiences](audiences.md) are settled by later decisions of `ekthesis`.
+- The [renaming of a symbol for a venue](symbol-renaming.md), the [owner of glossaries](glossaries.md) and the [audiences](audiences.md) are settled by later decisions of `ekthesis`.
 
 ---
 ## Sources

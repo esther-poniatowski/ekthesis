@@ -21,7 +21,7 @@ authors = [{name = "Esther Poniatowski", email = "esther.poniatowski@ens.psl.eu"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
 readme = {file = "README.md", content-type = "text/markdown"}
-description = "Specifies how an author arranges an argument for an audience: the selection and order of its ideas, their rhetorical relations, glossaries and audiences."
+description = "Specifies how an author arranges an argument for an audience: the selection and order of its ideas, their rhetorical relations, and its audiences."
 keywords = ["exposition", "argumentation", "rhetoric", "audience", "glossary", "records"]
 classifiers = [
     "Programming Language :: Python :: 3",
