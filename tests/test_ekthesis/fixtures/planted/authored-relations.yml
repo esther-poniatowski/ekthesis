@@ -6,28 +6,28 @@ exposition:
   source-bound: true
   audience: {id: readers}
 ideas:
-  - id: mixture-input
-    statement: A mixture input is a weighted sum of two component inputs.
-    source: {id: note, unit: mixture-input}
+  - id: dough-ratio
+    statement: A dough ratio is the weight of water over the weight of flour.
+    source: {id: note, unit: dough-ratio}
     kind: definition
   - id: operations
-    statement: The map of the network factorizes into two operations.
+    statement: The recipe splits into two operations.
     source: {id: note}
     kind: claim
-  - id: plaid
-    statement: Two superimposed gratings form a plaid.
+  - id: bread
+    statement: Flour and water baked together form a bread.
     kind: illustration
-  - id: scenes
-    statement: Natural scenes often combine several sources.
+  - id: kitchens
+    statement: Home kitchens often combine several recipes.
     kind: motivation
 relations:
-  - {source: plaid, relation: evidence, target: mixture-input}
-  - {source: scenes, relation: motivation, target: mixture-input}
-  - {source: mixture-input, relation: background, target: operations}
+  - {source: bread, relation: evidence, target: dough-ratio}
+  - {source: kitchens, relation: motivation, target: dough-ratio}
+  - {source: dough-ratio, relation: background, target: operations}
 parts:
   - id: problem
     title: Problem
-    ideas: [scenes, mixture-input, plaid]
+    ideas: [kitchens, dough-ratio, bread]
   - id: mechanism
     title: Mechanism
     ideas: [operations]

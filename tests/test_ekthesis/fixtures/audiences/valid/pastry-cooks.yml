@@ -1,0 +1,19 @@
+_schema: ekthesis:audience@2
+
+identity:
+  id: pastry-cooks
+  label: pastry cooks
+  gloss: cooks who make pastry and desserts
+  narrows: [{id: cooks}]
+  representatives:
+    - {name: Jane Doe, profile: {id: doe_jane}}
+  confusions:
+    - community: {id: cooks}
+      target_readers: make pastry and desserts
+      non_target_readers: prepare every kind of dish
+
+knowledge:
+  - concept: {repository: lab, id: ans.dough.slow-rise}
+    depth: research
+    skill: masters
+    example_skills: [adjust the proofing time of a dough]

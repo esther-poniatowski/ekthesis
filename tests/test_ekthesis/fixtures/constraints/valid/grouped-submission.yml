@@ -1,0 +1,75 @@
+# A record whose constraints all belong to declared groups, with requirements on several lines.
+_schema: ekthesis:constraints@1
+
+identity:
+  id: constraints_submission_2030-03_meeting
+  title: Meeting 2030 submission constraints
+
+groups:
+  - id: dates
+    label: Dates
+    description: the deadlines and the scheduled events, from the submission to the meeting
+  - id: format
+    label: Format
+    description: the measurable properties of the title, the summary and the PDF
+  - id: anonymity
+    label: Anonymity
+    description: the conditions of the double-blind review
+  - id: outcome
+    label: Outcome
+    description: the possible decisions on the abstract
+
+sources:
+  - id: call
+    label: Call for abstracts
+    location: https://example.org/meeting/call
+  - id: meeting-page
+    label: Meeting page
+    location: https://example.org/meeting/
+  - id: announcement
+    label: Announcement of 1 October 2029
+    location: https://example.org/meeting/news/announcement
+
+constraints:
+  - id: abstract-deadline
+    label: Abstract deadline
+    group: dates
+    requirement: |-
+      18 October 2029, 11:59pm AoE
+      19 October 2029, 13:59 in Paris
+    sources: [call, meeting-page]
+  - id: notification
+    label: Notification
+    group: dates
+    requirement: >-
+      mid-December 2029, for posters, talks and rejections alike. Any change of date is posted on
+      the call.
+    sources: [call]
+  - id: title-length
+    label: Title length
+    group: format
+    requirement: The title holds at most 150 characters.
+    sources: [call]
+  - id: summary-length
+    label: Summary length
+    group: format
+    requirement: >-
+      The summary holds at most 2500 characters, spaces included, and one optional figure in a
+      single-page PDF.
+    sources: [call, announcement]
+  - id: anonymous-summary
+    label: Anonymous summary
+    group: anonymity
+    requirement: The summary names no author and no affiliation.
+    sources: [call]
+  - id: decisions
+    label: Decisions
+    group: outcome
+    requirement: |-
+      An abstract is accepted as a talk, accepted as a poster, or rejected.
+      The decision states no score.
+    sources: [meeting-page]
+
+notes: |-
+  The call is read on the meeting page. The announcement adds the length of the summary, which the
+  call omits.

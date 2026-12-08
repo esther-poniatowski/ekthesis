@@ -1,0 +1,55 @@
+# A record without groups, whose rows cite several sources and sources without a location.
+_schema: ekthesis:constraints@1
+
+metadata:
+  owner: lab
+  status: draft
+  summary: fixes the rules of a venue that each submitted item must meet
+
+identity:
+  id: constraints_submission_2030-05_venue
+  title: Venue 2030 submission constraints
+
+sources:
+  - id: submission-rules
+    label: Submission rules
+    location: https://example.org/submit.html
+  - id: submission-form
+    label: Submission form
+  - id: author
+    label: Relayed by the author
+  - id: venue-targets
+    label: Venue targets
+    location: {repository: lab, id: venue-targets}
+  - id: venue-page
+    label: Venue page
+    location: https://example.org/
+
+constraints:
+  - id: abstracts-per-person
+    label: Abstracts per person
+    requirement: One abstract per person.
+    sources: [submission-rules]
+  - id: poster-size
+    label: Poster size
+    requirement: >-
+      The poster is at most A0 (84.1 × 118.9 cm), in portrait orientation.
+    sources: [submission-rules, submission-form]
+  - id: abstract-length
+    label: Abstract length
+    requirement: >-
+      The abstract holds at most 800 characters; the limit is relayed by the author and absent
+      from the form text.
+    sources: [submission-form, author]
+  - id: deadline
+    label: Deadline
+    requirement: >-
+      Abstracts are due on 1 May 2030.
+    sources: [venue-page]
+  - id: relevance
+    label: Relevance
+    requirement: The abstract fits one of the targets of the venue.
+    sources: [venue-targets, author]
+
+notes: |-
+  The pages of the venue were read on 01-05-2030.

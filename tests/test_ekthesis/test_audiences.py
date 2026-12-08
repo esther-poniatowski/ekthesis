@@ -79,7 +79,7 @@ def test_record_breaking_its_schema_skips_the_audience_rules(checker: Checker) -
 
 def test_repeated_identifier_is_reported_on_the_later_record(checker: Checker) -> None:
     """The first record of an identifier keeps it, and the message names that record."""
-    first = FIXTURES / "valid" / "neuroscientists.yml"
+    first = FIXTURES / "valid" / "cooks.yml"
     [finding] = checker.check([first, FIXTURES / "planted" / "unique-audiences.yml"])
     assert finding.record.name == "unique-audiences.yml"
     assert str(first) in finding.message
@@ -200,13 +200,13 @@ def _with_target(path: Path, contract: str, field: str, value: object) -> str:
         ("profile", {"id": "doe_jane", "unit": "career"}, False),
         (
             "concept",
-            {"repository": "neural-coding-course", "id": "concept.coding.population"},
+            {"repository": "cooking-course", "id": "concept.baking.proofing"},
             True,
         ),
-        ("concept", {"id": "concept.coding.population", "unit": "definition"}, True),
-        ("concept", "population coding", False),
+        ("concept", {"id": "concept.baking.proofing", "unit": "definition"}, True),
+        ("concept", "proofing", False),
         ("concept", {}, False),
-        ("concept", {"id": "concept.coding.population", "page": 3}, False),
+        ("concept", {"id": "concept.baking.proofing", "page": 3}, False),
     ],
 )
 def test_current_version_takes_targets_in_the_form_of_anagraphe(

@@ -105,10 +105,10 @@ def test_record_breaking_its_schema_skips_the_rules_on_constraints(checker: Chec
 @pytest.mark.parametrize(
     ("location", "valid"),
     [
-        ("https://pints.fr/submit.html", True),
-        ({"id": "instructions_poster_2026-08_ccn"}, True),
-        ({"repository": "lab", "id": "instructions_poster_2026-08_ccn", "unit": "size"}, True),
-        ("venue/instructions_poster.md", False),
+        ("https://example.org/submit.html", True),
+        ({"id": "instructions_poster_2030-08_venue"}, True),
+        ({"repository": "lab", "id": "instructions_poster_2030-08_venue", "unit": "size"}, True),
+        ("notes/instructions.md", False),
         ({"repository": "lab"}, False),
     ],
 )
@@ -138,12 +138,12 @@ def _exposition(tmp_path: Path, value: object) -> Path:
 @pytest.mark.parametrize(
     ("value", "valid"),
     [
-        ({"id": "constraints_submission_2026-11_pints"}, True),
-        ({"repository": "lab", "id": "constraints_submission_2026-11_pints"}, True),
+        ({"id": "constraints_submission_2030-05_venue"}, True),
+        ({"repository": "lab", "id": "constraints_submission_2030-05_venue"}, True),
         ("[Submission constraints](https://example.org/constraints_submission.md)", True),
-        ({"id": "constraints_submission_2026-11_pints", "unit": "poster-size"}, False),
+        ({"id": "constraints_submission_2030-05_venue", "unit": "poster-size"}, False),
         ({"repository": "lab"}, False),
-        ("constraints_submission_2026-11_pints", False),
+        ("constraints_submission_2030-05_venue", False),
     ],
 )
 def test_exposition_names_its_constraints_by_target_or_by_link(

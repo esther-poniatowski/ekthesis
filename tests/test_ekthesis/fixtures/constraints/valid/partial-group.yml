@@ -1,0 +1,64 @@
+# A record whose group gathers some constraints only, so that a specification names that group as
+# a unit.
+_schema: ekthesis:constraints@1
+
+metadata:
+  owner: lab
+  status: wip
+  summary: fixes the requirements of a programme on a project description
+
+identity:
+  id: constraints_programme_project-description
+  title: Programme constraints on the project description
+
+groups:
+  - id: selection-criteria
+    label: Selection criteria
+    description: the criteria of the call that bind the project itself
+
+sources:
+  - id: calendar
+    label: Calendar of the programme
+    location: https://example.org/programme/calendar/
+  - id: platform-notice
+    label: Notice of the application platform
+  - id: selection-call
+    label: Selection call of the programme
+    location: https://example.org/programme/call
+  - id: usage
+    label: Usage, with no written rule
+
+constraints:
+  - id: deadline
+    label: Deadline
+    requirement: The application file opens on 1 June 2030 and closes on **1 December 2030**.
+    sources: [calendar, platform-notice]
+  - id: length
+    label: Length
+    requirement: The description holds at most four pages.
+    sources: [usage]
+  - id: originality
+    label: Originality
+    group: selection-criteria
+    requirement: The project states a question that no earlier work answers.
+    sources: [selection-call]
+  - id: feasibility
+    label: Feasibility
+    group: selection-criteria
+    requirement: The project can be completed within the duration of the programme.
+    sources: [selection-call]
+  - id: submission-route
+    label: Submission route
+    requirement: The description is uploaded to the application platform as one PDF.
+    sources: [platform-notice]
+
+notes: |-
+  The application requires a **project description**. The call prescribes criteria in place of
+  sections. Two criteria bind the project itself, gathered in the group Selection criteria. The
+  remaining criteria bind the candidate:
+
+  - **Background**. A degree in a discipline that the project draws on.
+  - **Experience**. A first work in that discipline.
+
+  The [answers to the selection criteria](notes/selection-criteria.md) state how the description
+  meets each criterion.

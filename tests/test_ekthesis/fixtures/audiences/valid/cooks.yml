@@ -1,0 +1,24 @@
+_schema: ekthesis:audience@2
+
+metadata:
+  owner: lab
+  status: draft
+  index: "[Readers](readers/index.md)"
+  aliases: [Cooks]
+  summary: "profiles the readers who prepare food"
+
+identity:
+  id: cooks
+  label: cooks
+  gloss: people who prepare food in a kitchen
+  confusions:
+    - undeclared: food chemists
+      target_readers: prepare food in a kitchen
+      non_target_readers: analyse the composition of food in a laboratory
+
+knowledge:
+  - {concept: {repository: lab, id: concept.baking.proofing}, depth: graduate, skill: applies}
+
+evaluation:
+  accepts: [a claim supported by a tasting of the dish]
+  cannot_assess: [a derivation in thermodynamics]

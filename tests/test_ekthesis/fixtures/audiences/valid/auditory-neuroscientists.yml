@@ -1,7 +1,0 @@
-_schema: ekthesis:audience@2
-
-identity:
-  id: auditory-neuroscientists
-  label: auditory neuroscientists
-  gloss: systems neuroscientists who study the auditory pathway
-  narrows: [{id: systems-neuroscientists}]

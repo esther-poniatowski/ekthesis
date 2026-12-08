@@ -103,14 +103,14 @@ def test_referenced_idea_with_an_authored_kind_stays_referenced(
     assert [(finding.rule, str(finding.field)) for finding in findings] == [
         ("relation-requirements", "relations[2]")
     ]
-    assert "the referenced illustration mixture-input" in findings[0].message
+    assert "the referenced illustration dough-ratio" in findings[0].message
 
 
 @pytest.mark.parametrize(
     ("field", "value", "locus"),
     [
         ("kind", None, "ideas[0]"),
-        ("unit", "ans.mixture.gain-shift", "ideas[0]"),
+        ("unit", "ans.dough.slow-rise", "ideas[0]"),
     ],
 )
 def test_referenced_idea_states_its_kind_and_names_no_unit(
@@ -131,7 +131,7 @@ def test_referenced_idea_states_its_kind_and_names_no_unit(
 def test_record_names_no_export(checker: Checker, tmp_path: Path) -> None:
     """The contract ekthesis:exposition@3 drops the exports of a record."""
     record = _valid()
-    record["exposition"]["exports"] = ["[Export of the project](../exports/mixture.yml)"]
+    record["exposition"]["exports"] = ["[Export of the project](../exports/dough.yml)"]
     [finding] = _check(checker, record, tmp_path)
     assert (finding.rule, str(finding.field)) == ("schema-conformance", "exposition")
 
@@ -152,10 +152,10 @@ def test_retained_version_is_checked_by_the_rules_of_an_argument_record(checker:
 @pytest.mark.parametrize(
     ("audience", "valid"),
     [
-        ({"id": "biological-networks-researchers"}, True),
-        ({"repository": "lab", "id": "biological-networks-researchers"}, True),
+        ({"id": "bread-bakers"}, True),
+        ({"repository": "lab", "id": "bread-bakers"}, True),
         ("[Readers](https://example.org/audience.yml)", False),
-        ({"id": "biological-networks-researchers", "unit": "knowledge"}, False),
+        ({"id": "bread-bakers", "unit": "knowledge"}, False),
         ({"repository": "lab"}, False),
     ],
 )
@@ -193,12 +193,12 @@ LINK = "[Notes](https://example.org/notes.md)"
         ("valid.yml", "glossary", {"id": "project-glossary", "unit": "term"}, False),
         (RETAINED, "glossary", {"id": "project-glossary"}, True),
         (RETAINED, "glossary", "[Glossary](../../glossary.yml)", False),
-        (RETAINED, "venue-constraints", {"id": "constraints_submission_2026-11_pints"}, True),
+        (RETAINED, "venue-constraints", {"id": "constraints_submission_2030-05_venue"}, True),
         (RETAINED, "venue-constraints", LINK, True),
         (RETAINED, "venue-constraints", {"id": "constraints", "unit": "size"}, False),
         (RETAINED, "exports", [{"id": "project-export"}], True),
         (RETAINED, "exports", ["[Export](../../export.yml)"], False),
-        (RETAINED, "exports", [{"id": "project-export", "unit": "gain"}], False),
+        (RETAINED, "exports", [{"id": "project-export", "unit": "rise"}], False),
     ],
 )
 def test_reference_to_another_record_is_a_logical_target(
@@ -242,9 +242,9 @@ def test_target_declares_the_contract_of_its_record(
 @pytest.mark.parametrize(
     ("value", "valid"),
     [
-        ({"id": "project-export", "unit": "gain-shift"}, True),
-        ({"repository": "lab", "id": "project-export", "unit": "gain-shift"}, True),
-        ("ans.mixture.gain-shift", False),
+        ({"id": "project-export", "unit": "slow-rise"}, True),
+        ({"repository": "lab", "id": "project-export", "unit": "slow-rise"}, True),
+        ("ans.dough.slow-rise", False),
         ({"id": "project-export"}, False),
     ],
 )
@@ -259,7 +259,7 @@ def test_unit_of_an_export_is_a_logical_target(
     export record.
     """
     record: dict[str, Any] = yaml.safe_load((FIXTURES / RETAINED).read_text())
-    [index] = [i for i, idea in enumerate(record["ideas"]) if idea["id"] == "gain-shift"]
+    [index] = [i for i, idea in enumerate(record["ideas"]) if idea["id"] == "slow-rise"]
     record["ideas"][index]["unit"] = value
     findings = {(f.rule, str(f.field)) for f in _check(checker, record, tmp_path)}
     conformance = {f for f in findings if f[0] == "schema-conformance"}
@@ -343,12 +343,12 @@ def test_an_audience_record_repeating_a_key_is_reported(checker: Checker, tmp_pa
     """An audience record whose identity repeats its label yields one finding of distinct-keys,
     which the parsed value alone could not show. The record narrows no other audience, so it is
     checked alone."""
-    source = FIXTURES / "audiences" / "valid" / "neuroscientists.yml"
+    source = FIXTURES / "audiences" / "valid" / "cooks.yml"
     record = tmp_path / source.name
     record.write_text(
         source.read_text(encoding="utf-8").replace(
-            "  label: neuroscientists\n",
-            "  label: neuroscientists\n  label: brain researchers\n",
+            "  label: cooks\n",
+            "  label: cooks\n  label: kitchen staff\n",
         ),
         encoding="utf-8",
     )
@@ -367,7 +367,7 @@ def test_schema_that_the_check_cannot_read_yields_a_finding(defect: str) -> None
     The other records of the run are still checked.
     """
     checker = Checker(defective_schema(defect))
-    other = FIXTURES / "constraints" / "valid" / "cosyne-submission.yml"
+    other = FIXTURES / "constraints" / "valid" / "grouped-submission.yml"
     report, other_report = checker.reports([FIXTURES / "valid.yml", other])
     [finding] = report.findings
     assert (finding.rule, finding.field, finding.severity) == (

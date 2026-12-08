@@ -209,9 +209,9 @@ def test_column_counts_code_points(tmp_path: Path, monkeypatch: pytest.MonkeyPat
         (FIXTURES / "valid.yml")
         .read_text()
         .replace(
-            "  - id: scenes\n    statement: Natural scenes often combine several sources.\n"
+            "  - id: kitchens\n    statement: Home kitchens often combine several recipes.\n"
             "    kind: motivation\n",
-            '  - {id: scenes, statement: "Scènes 🌄 naturelles", kind: anecdote}\n',
+            '  - {id: kitchens, statement: "Recettes 🌄 familières", kind: anecdote}\n',
         )
     )
     assert "anecdote" in text

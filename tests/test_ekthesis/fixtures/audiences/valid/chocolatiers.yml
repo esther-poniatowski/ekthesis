@@ -1,0 +1,7 @@
+_schema: ekthesis:audience@2
+
+identity:
+  id: chocolatiers
+  label: chocolatiers
+  gloss: pastry cooks who work chocolate
+  narrows: [{id: pastry-cooks}]

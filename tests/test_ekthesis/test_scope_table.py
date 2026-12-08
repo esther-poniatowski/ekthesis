@@ -26,9 +26,9 @@ FIXTURES = Path(__file__).parent / "fixtures" / "audiences"
 VALID = sorted((FIXTURES / "valid").glob("*.yml"))
 
 DERIVED = {
-    "auditory-neuroscientists": Row(("neuroscientists", "systems-neuroscientists"), ()),
-    "neuroscientists": Row((), ("auditory-neuroscientists", "systems-neuroscientists")),
-    "systems-neuroscientists": Row(("neuroscientists",), ("auditory-neuroscientists",)),
+    "chocolatiers": Row(("cooks", "pastry-cooks"), ()),
+    "cooks": Row((), ("chocolatiers", "pastry-cooks")),
+    "pastry-cooks": Row(("cooks",), ("chocolatiers",)),
 }
 """Rows of the valid records: a chain of three audiences, each narrowing the previous one."""
 
@@ -55,9 +55,9 @@ def test_table_holds_the_closure_of_the_parents_and_of_its_inverse() -> None:
 def test_parent_outside_the_records_is_left_out() -> None:
     """A parent naming no audience of the records is left out of the table, so that every
     ancestor and every descendant has a row; Anagraphe reports the target of that parent."""
-    systems = load_audience(FIXTURES / "valid" / "systems-neuroscientists.yml")
+    systems = load_audience(FIXTURES / "valid" / "pastry-cooks.yml")
     table = ScopeTable.derive([systems])
-    assert dict(table.rows) == {"systems-neuroscientists": Row((), ())}
+    assert dict(table.rows) == {"pastry-cooks": Row((), ())}
 
 
 def test_table_does_not_depend_on_the_order_of_the_records() -> None:
@@ -166,8 +166,8 @@ def test_check_ignores_the_sources(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("edit", "field"),
     [
-        (lambda rows: rows["neuroscientists"]["descendants"].pop(), "audiences.neuroscientists"),
-        (lambda rows: rows.pop("neuroscientists"), "audiences"),
+        (lambda rows: rows["cooks"]["descendants"].pop(), "audiences.cooks"),
+        (lambda rows: rows.pop("cooks"), "audiences"),
         (
             lambda rows: rows.update({"extra-readers": {"ancestors": [], "descendants": []}}),
             "audiences.extra-readers",
@@ -323,7 +323,7 @@ def test_check_admits_any_order_of_a_row(tmp_path: Path) -> None:
     """A row listing its relatives in another order holds the same relatives."""
 
     def reverse(data: dict[str, Any]) -> None:
-        data["audiences"]["neuroscientists"]["descendants"].reverse()
+        data["audiences"]["cooks"]["descendants"].reverse()
 
     code, output = check_edited(tmp_path, reverse)
     assert code == 0, output
@@ -334,12 +334,12 @@ def test_missing_row_is_located_at_the_absent_row(tmp_path: Path) -> None:
     table = tmp_path / "scope-table.yml"
     generate(table)
     data = yaml.safe_load(table.read_text())
-    data["audiences"].pop("neuroscientists")
+    data["audiences"].pop("cooks")
     table.write_text(yaml.safe_dump(data, sort_keys=False))
     derived = ScopeTable.derive(load_audience(path) for path in VALID)
     [finding] = derived.differences(table)
-    assert finding.absent == "neuroscientists"
-    assert finding.locus().pointer() == "/audiences/neuroscientists"
+    assert finding.absent == "cooks"
+    assert finding.locus().pointer() == "/audiences/cooks"
 
 
 def test_written_table_opens_on_its_header(tmp_path: Path) -> None:
@@ -368,7 +368,7 @@ def test_misspelt_contract_is_a_schema_error(tmp_path: Path) -> None:
     """A record naming no known contract holds an error, as in `ekthesis check`, not a usage error."""
     record = tmp_path / "readers.yml"
     record.write_text(
-        (FIXTURES / "valid" / "neuroscientists.yml")
+        (FIXTURES / "valid" / "cooks.yml")
         .read_text()
         .replace("ekthesis:audience@2", "ekthesis:audiense@2")
     )
