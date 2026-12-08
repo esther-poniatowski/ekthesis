@@ -55,7 +55,7 @@ properties:
     description: >-
       the provenance of the record and the content that binds no exposition, such as the
       suggestions of the venue or the identification of the event
-    examples: ['The pages of the venue were read on 06-10-2026.']
+    examples: ['The pages of the venue were read on 01-05-2030.']
 
 $defs:
   identifier:
@@ -100,12 +100,12 @@ $defs:
         $ref: '#/$defs/record-identifier'
         title: Identifier
         description: identifier of the record, by which the record of an exposition names it
-        examples: [constraints_submission_2026-11_pints]
+        examples: [constraints_submission_2030-05_venue]
       title:
         $ref: '#/$defs/label'
         title: Title
         description: the venue and the kind of exposition that the record constrains
-        examples: [PINTS 2026 submission constraints]
+        examples: [Venue 2030 submission constraints]
 
   group:
     type: object
@@ -160,7 +160,7 @@ $defs:
               instructions, by the id of its frontmatter
             $ref: 'https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target'
             required: [id]
-        examples: ['https://pints.fr/submit.html', {id: instructions_poster_2026-08_ccn}]
+        examples: ['https://example.org/submit.html', {id: instructions_poster_2030-08_venue}]
 
   constraint:
     type: object
@@ -211,4 +211,4 @@ $defs:
         description: >-
           the section of a source that states the requirement, or the part of the requirement that
           each source states, when the sources alone leave it unclear
-        examples: [the 600-character limit is relayed by the author and absent from the form text]
+        examples: [the 800-character limit is relayed by the author and absent from the form text]

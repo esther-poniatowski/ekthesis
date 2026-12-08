@@ -87,17 +87,17 @@ $defs:
         $ref: '#/$defs/id'
         title: Identifier
         description: the identifier of the audience, unique among the audience records of a run, by which other records name it
-        examples: [artificial-networks-researchers]
+        examples: [pastry-cooks]
       label:
         $ref: '#/$defs/label'
         title: Label
         description: the name of the readership
-        examples: [researchers studying artificial networks]
+        examples: [cooks who make pastry]
       gloss:
         $ref: '#/$defs/gloss'
         title: Gloss
         description: the readers, described in one sentence
-        examples: [readers who study information processing in artificial networks]
+        examples: [readers who make pastry and desserts]
       narrows:
         type: array
         x-kind: list
@@ -109,7 +109,7 @@ $defs:
         description: >-
           the logical targets of the parent audiences, of which this one is a subtype; a subtype
           inherits the knowledge of each parent, and no chain of parents returns to the audience
-        examples: [[{id: artificial-networks-researchers}]]
+        examples: [[{id: pastry-cooks}]]
       representatives:
         type: array
         x-kind: table
@@ -159,12 +159,12 @@ $defs:
         x-target-contract: ['ekthesis:audience']
         title: Community
         description: the logical target of an audience record confused with this one
-        examples: [{id: biological-networks-researchers}]
+        examples: [{id: bread-bakers}]
       undeclared:
         $ref: '#/$defs/text'
         title: Undeclared community
         description: a community confused with this one, and described by no audience record
-        examples: [machine-learning engineers]
+        examples: [food chemists]
       target_readers:
         $ref: '#/$defs/text'
         title: Target readers
@@ -189,7 +189,7 @@ $defs:
         $ref: 'https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target'
         title: Concept
         description: the logical target of the unit that states the concept, a record or a unit of any field
-        examples: [{repository: neural-coding-course, id: concept.coding.population-coding}]
+        examples: [{repository: cooking-course, id: concept.baking.proofing}]
       undeclared:
         $ref: '#/$defs/text'
         title: Undeclared concept
