@@ -14,6 +14,8 @@ from ekthesis.resources import RelationKind, packaged_resources
 
 from .pinned import ROOT, dependency
 
+#: The address under which Ekthesis publishes its schemas by an absolute `$id`.
+OWN_SCHEMAS = "https://github.com/esther-poniatowski/ekthesis/schemas/"
 RESOURCES = packaged_resources()
 CONTRACT = "ekthesis:exposition@3"
 RETAINED = "ekthesis:exposition@1"
@@ -263,8 +265,8 @@ def test_schemas_of_other_tools_come_from_their_owner() -> None:
     """
     Each absolute `$ref` of a schema of the package resolves through the package of its owner.
 
-    The addressing schema is read from `anagraphe-read`, and no file of the package declares an
-    absolute `$id`, so the package holds no copy of a schema of another tool.
+    The addressing schema is read from `anagraphe-read`, and each absolute `$id` of the package
+    lies under the address of Ekthesis, so the package holds no copy of a schema of another tool.
     """
     references = RESOURCES.schemas.references
     used = {
@@ -278,7 +280,8 @@ def test_schemas_of_other_tools_come_from_their_owner() -> None:
     for path in sorted(data.rglob("*.y*ml")):
         document = yaml.safe_load(path.read_text(encoding="utf-8"))
         identifier = document.get("$id") if isinstance(document, dict) else None
-        assert not (isinstance(identifier, str) and "://" in identifier), path
+        if isinstance(identifier, str) and "://" in identifier:
+            assert identifier.startswith(OWN_SCHEMAS), path
 
 
 def test_anagraphe_read_is_pinned_at_the_commit_that_kleisis_materializes() -> None:

@@ -13,6 +13,7 @@ exports:
   - "ekthesis:exposition@3"
 resources:
   "https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml": ".kleisis/resources/anagraphe/packages/read-python/src/anagraphe_read/data/schemas/addressing.v1.schema.yml"
+  "https://github.com/esther-poniatowski/ekthesis/schemas/index-types/artifact.schema.yaml": "src/ekthesis/data/schemas/index-types/artifact.schema.yaml"
 keywords:
   "x-registry": "the registry of Ekthesis that holds the values of a field, read within the branch that declares it"
   "x-role": "the role of a field in the rules of Ekthesis on sources, such as the source or the target of a relation"

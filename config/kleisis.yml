@@ -20,7 +20,8 @@ keywords:
 
 dependencies:
   # Anagraphe supplies the addressing schema that the logical targets reference by its absolute
-  # $id, and declares the keywords x-identifier, x-target-contract and x-units. Its commit equals
+  # $id, and declares the keywords x-identifier, x-target-contract and x-units, and x-default-mode,
+  # which the type of the index of an artifact uses. Its commit equals
   # the commit of anagraphe-read that environment.yml pins, from which the check reads the same
   # schema.
   - id: anagraphe
