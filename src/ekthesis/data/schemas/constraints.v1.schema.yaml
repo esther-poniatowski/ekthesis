@@ -2,7 +2,7 @@
 # The decision on constraints states the meaning of each field. The record of an exposition names a
 # constraints record by a logical target typed by this contract.
 $schema: https://json-schema.org/draft/2020-12/schema
-$id: constraints.schema.yaml
+$id: constraints.v1.schema.yaml
 title: Constraints
 description: >-
   A constraints record states the binding rules that a venue imposes on one kind of exposition,

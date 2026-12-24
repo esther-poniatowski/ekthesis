@@ -4,7 +4,7 @@
 # another field does; `x-identifier` and `x-target-contract` belong to Anagraphe, and `x-kind` to
 # Ekphrasis. The record itself declares no register.
 $schema: https://json-schema.org/draft/2020-12/schema
-$id: audience.schema.yaml
+$id: audience.v2.schema.yaml
 title: Audience
 description: >-
   An audience record describes one readership independently of any project: who its readers are,

@@ -4,7 +4,7 @@
 # `x-kind` to Ekphrasis. A field naming an item of the record lists under `x-units` the arrays of
 # the record whose items it may name.
 $schema: https://json-schema.org/draft/2020-12/schema
-$id: exposition.schema.yaml
+$id: exposition.v3.schema.yaml
 title: Exposition
 description: >-
   An argument record states the ideas that an exposition presents, the rhetorical relations
