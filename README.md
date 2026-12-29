@@ -14,6 +14,8 @@ An exposition, such as an article, a talk, a course or a poster, presents ideas 
 
 > How can the content of a source, such as the records of a research inquiry, be presented to various audiences and in various formats?
 
+`ekthesis` answers that question for the arrangement: its records fix the selection, the order and the relations of the ideas for each audience. Ekthesis neither reads a source nor writes a document. Therefore, a converter produces each format from these records and their sources.
+
 `ekthesis` specifies the records of an exposition independently of the activity that produced its ideas. An idea either references a unit of an external source and states the kind of that unit, or is an authored idea of a declared kind.
 
 ### Motivation
