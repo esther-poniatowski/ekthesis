@@ -11,6 +11,7 @@ exports:
   - ekthesis:constraints@1
   - ekthesis:exposition@1
   - ekthesis:exposition@3
+  - ekthesis:exposition@4
 
 # The keywords that the check of Ekthesis reads; the decision on the argument record states their
 # meaning.

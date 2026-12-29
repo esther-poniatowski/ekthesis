@@ -77,8 +77,12 @@ from .positions import repeated_keys
 from .resources import BINDING_FIELD, RelationKind, Registries, RhetoricalRelation, SchemaCatalog
 from .scope_table import SCOPE_TABLE_CURRENT, SCOPE_TABLE_DERIVABLE
 
-EXPOSITION_CONTRACT = "ekthesis:exposition@3"
-EXPOSITION_CONTRACTS: tuple[str, ...] = (EXPOSITION_CONTRACT, "ekthesis:exposition@1")
+EXPOSITION_CONTRACT = "ekthesis:exposition@4"
+EXPOSITION_CONTRACTS: tuple[str, ...] = (
+    EXPOSITION_CONTRACT,
+    "ekthesis:exposition@3",
+    "ekthesis:exposition@1",
+)
 CONSTRAINTS_CONTRACT = "ekthesis:constraints@1"
 CONSTRAINTS_CONTRACTS: tuple[str, ...] = (CONSTRAINTS_CONTRACT,)
 

@@ -1,4 +1,4 @@
-_schema: 'ekthesis:exposition@3'
+_schema: 'ekthesis:exposition@4'
 exposition:
   id: valid-poster
   title: A valid poster

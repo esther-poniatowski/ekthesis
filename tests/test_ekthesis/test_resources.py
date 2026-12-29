@@ -17,11 +17,12 @@ from .pinned import ROOT, dependency
 #: The address under which Ekthesis publishes its schemas by an absolute `$id`.
 OWN_SCHEMAS = "https://github.com/esther-poniatowski/ekthesis/schemas/"
 RESOURCES = packaged_resources()
-CONTRACT = "ekthesis:exposition@3"
+CONTRACT = "ekthesis:exposition@4"
+PREVIOUS = "ekthesis:exposition@3"
 RETAINED = "ekthesis:exposition@1"
 
 
-@pytest.mark.parametrize("contract", [CONTRACT, RETAINED])
+@pytest.mark.parametrize("contract", [CONTRACT, PREVIOUS, RETAINED])
 def test_schema_binds_its_contract(contract: str) -> None:
     """Each exposition schema, current or retained, is indexed by the contract that it binds."""
     schema = RESOURCES.schemas.get(contract)
@@ -224,7 +225,7 @@ def _annotated_nodes(node: object):
             yield from _annotated_nodes(value)
 
 
-@pytest.mark.parametrize("contract", [CONTRACT, RETAINED, "ekthesis:constraints@1"])
+@pytest.mark.parametrize("contract", [CONTRACT, PREVIOUS, RETAINED, "ekthesis:constraints@1"])
 def test_every_example_of_the_schema_validates_against_its_field(contract: str) -> None:
     """An example that its own field rejects would mislead the author of a record."""
     schema = RESOURCES.schemas.schemas[contract]

@@ -1,5 +1,5 @@
 # Planted record: fails the rule distinct-keys alone; the second title replaces the first.
-_schema: 'ekthesis:exposition@3'
+_schema: 'ekthesis:exposition@4'
 exposition:
   id: valid-poster
   title: A valid poster

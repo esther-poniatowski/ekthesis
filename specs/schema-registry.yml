@@ -5,12 +5,14 @@ schemas:
   "ekthesis:constraints@1": "src/ekthesis/data/schemas/constraints.v1.schema.yaml"
   "ekthesis:exposition@1": "src/ekthesis/data/schemas/exposition.v1.schema.yaml"
   "ekthesis:exposition@3": "src/ekthesis/data/schemas/exposition.v3.schema.yaml"
+  "ekthesis:exposition@4": "src/ekthesis/data/schemas/exposition.v4.schema.yaml"
   "onomasia:scope-table@1": ".kleisis/resources/onomasia/src/onomasia/data/schemas/scope-table.schema.yml"
 exports:
   - "ekthesis:audience@2"
   - "ekthesis:constraints@1"
   - "ekthesis:exposition@1"
   - "ekthesis:exposition@3"
+  - "ekthesis:exposition@4"
 resources:
   "https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml": ".kleisis/resources/anagraphe/packages/read-python/src/anagraphe_read/data/schemas/addressing.v1.schema.yml"
   "https://github.com/esther-poniatowski/ekthesis/schemas/index-types/artifact.schema.yaml": "src/ekthesis/data/schemas/index-types/artifact.schema.yaml"

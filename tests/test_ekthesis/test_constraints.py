@@ -15,6 +15,9 @@ from ekthesis.findings import Severity
 from ekthesis.resources import packaged_resources
 from ekthesis.rules import CONSTRAINTS_CONTRACT, CONSTRAINTS_RULES, EXPOSITION_CONTRACT
 
+#: The retained contract whose field `venue-constraints` names one constraints record or a link.
+PREVIOUS = "ekthesis:exposition@3"
+
 FIXTURES = Path(__file__).parent / "fixtures"
 VALID = sorted((FIXTURES / "constraints" / "valid").glob("*.yml"))
 SKELETON = Path(__file__).parents[2] / "src" / "ekthesis" / "data" / "skeletons" / "constraints.yml"
@@ -125,11 +128,13 @@ def test_location_is_a_page_or_a_record(
     assert findings == (set() if valid else {("schema-conformance", "sources[0].location")})
 
 
-def _exposition(tmp_path: Path, value: object) -> Path:
-    """Write the valid argument record with `value` under `venue-constraints`; return its path."""
+def _exposition(tmp_path: Path, contract: str, field: str, value: object) -> Path:
+    """Write the valid argument record under `contract`, with `value` under `field` of its
+    exposition; return its path."""
     text = (FIXTURES / "valid.yml").read_text(encoding="utf-8").replace("(sources/", "(../sources/")
     record = yaml.safe_load(text)
-    record["exposition"]["venue-constraints"] = value
+    record["_schema"] = contract
+    record["exposition"][field] = value
     path = tmp_path / "record.yml"
     path.write_text(yaml.safe_dump(record, sort_keys=False, allow_unicode=True), encoding="utf-8")
     return path
@@ -146,31 +151,90 @@ def _exposition(tmp_path: Path, value: object) -> Path:
         ("constraints_submission_2030-05_venue", False),
     ],
 )
-def test_exposition_names_its_constraints_by_target_or_by_link(
+def test_retained_exposition_names_its_constraints_by_target_or_by_link(
     checker: Checker, tmp_path: Path, value: object, valid: bool
 ) -> None:
     """Under `ekthesis:exposition@3`, the venue constraints are a constraints record, named by a
     logical target that names no unit, or a note of constraints, named by a link as before."""
-    findings = {(f.rule, str(f.field)) for f in checker.check_record(_exposition(tmp_path, value))}
+    path = _exposition(tmp_path, PREVIOUS, "venue-constraints", value)
+    findings = {(f.rule, str(f.field)) for f in checker.check_record(path)}
     assert findings == (
         set() if valid else {("schema-conformance", "exposition.venue-constraints")}
     )
 
 
-def test_exposition_types_the_target_by_the_constraints_contract() -> None:
+def test_retained_exposition_types_the_target_by_the_constraints_contract() -> None:
     """
-    The target of the venue constraints declares the contract of its record for Anagraphe.
+    Under `ekthesis:exposition@3`, the target of the venue constraints declares the contract of its
+    record for Anagraphe.
 
     Ekthesis resolves no target: `anagraphe targets check` reports a target whose record follows
     another contract, such as an audience record, as `target-contract-mismatch`, by this
     declaration.
     """
-    field = _schema(EXPOSITION_CONTRACT)["$defs"]["exposition"]["properties"]["venue-constraints"]
+    field = _schema(PREVIOUS)["$defs"]["exposition"]["properties"]["venue-constraints"]
     [target] = [branch for branch in field["oneOf"] if "x-target-contract" in branch]
     assert target["$ref"].endswith("addressing.v1.schema.yml#/$defs/target")
     contract = CONSTRAINTS_CONTRACT.split("@", maxsplit=1)[0]
     assert target["x-target-contract"] == [contract]
     assert _schema(CONSTRAINTS_CONTRACT)["x-identifier"] == "identity.id"
+
+
+VENUE = {"id": "constraints_submission_2030-05_venue"}
+LINK = "[Submission constraints](https://example.org/constraints_submission.md)"
+
+
+@pytest.mark.parametrize(
+    ("value", "locus"),
+    [
+        ([VENUE], None),
+        ([{"repository": "lab", **VENUE}], None),
+        ([{**VENUE, "unit": "poster-size"}], None),
+        ([VENUE, {"repository": "lab", "id": "house-style", "unit": "figures"}], None),
+        ([], "exposition.constraints"),
+        ([VENUE, VENUE], "exposition.constraints"),
+        (VENUE, "exposition.constraints"),
+        ([LINK], "exposition.constraints[0]"),
+        ([{"repository": "lab"}], "exposition.constraints[0]"),
+        ([{"unit": "poster-size"}], "exposition.constraints[0]"),
+    ],
+)
+def test_exposition_names_its_constraints_by_a_list_of_targets(
+    checker: Checker, tmp_path: Path, value: object, locus: str | None
+) -> None:
+    """
+    Under `ekthesis:exposition@4`, the constraints of an exposition are a non-empty list of distinct
+    logical targets, each naming a record or one unit of it; a link and a target naming only a
+    repository are rejected.
+
+    Ekthesis resolves no target: `anagraphe targets check` reports a target naming no record or no
+    unit of its record.
+    """
+    path = _exposition(tmp_path, EXPOSITION_CONTRACT, "constraints", value)
+    findings = {(f.rule, str(f.field)) for f in checker.check_record(path)}
+    assert findings == (set() if locus is None else {("schema-conformance", locus)})
+
+
+def test_exposition_rejects_the_retained_field_of_venue_constraints(
+    checker: Checker, tmp_path: Path
+) -> None:
+    """Under `ekthesis:exposition@4`, the field `venue-constraints` of version 3 is unknown."""
+    path = _exposition(tmp_path, EXPOSITION_CONTRACT, "venue-constraints", VENUE)
+    findings = {(f.rule, str(f.field)) for f in checker.check_record(path)}
+    assert findings == {("schema-conformance", "exposition")}
+
+
+def test_target_of_constraints_declares_no_contract() -> None:
+    """
+    Under `ekthesis:exposition@4`, a target of constraints declares no contract, since the owner of
+    each venue or framework defines the record that states its constraints.
+
+    Anagraphe then checks only that the target names a record, and a unit of it when the target
+    names one.
+    """
+    field = _schema(EXPOSITION_CONTRACT)["$defs"]["exposition"]["properties"]["constraints"]
+    assert field["items"]["$ref"].endswith("addressing.v1.schema.yml#/$defs/target")
+    assert "x-target-contract" not in field["items"]
 
 
 def test_skeleton_names_the_contract_and_its_fields() -> None:

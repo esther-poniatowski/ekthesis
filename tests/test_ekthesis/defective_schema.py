@@ -5,7 +5,7 @@ import copy
 
 from ekthesis.resources import Resources, SchemaCatalog, packaged_resources
 
-DEFECTIVE_CONTRACT = "ekthesis:exposition@3"
+DEFECTIVE_CONTRACT = "ekthesis:exposition@4"
 """Contract whose schema `defective_schema` breaks."""
 
 DEFECTS = ("two-sources", "no-source")

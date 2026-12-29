@@ -116,8 +116,8 @@ def test_referenced_idea_with_an_authored_kind_stays_referenced(
 def test_referenced_idea_states_its_kind_and_names_no_unit(
     checker: Checker, tmp_path: Path, field: str, value: str | None, locus: str
 ) -> None:
-    """The contract ekthesis:exposition@3 requires the kind of a referenced idea, and drops the
-    unit of an export."""
+    """Since ekthesis:exposition@3, the contract requires the kind of a referenced idea, and drops
+    the unit of an export."""
     record = _valid()
     if value is None:
         del record["ideas"][0][field]
@@ -129,7 +129,7 @@ def test_referenced_idea_states_its_kind_and_names_no_unit(
 
 
 def test_record_names_no_export(checker: Checker, tmp_path: Path) -> None:
-    """The contract ekthesis:exposition@3 drops the exports of a record."""
+    """Since ekthesis:exposition@3, the contract drops the exports of a record."""
     record = _valid()
     record["exposition"]["exports"] = ["[Export of the project](../exports/dough.yml)"]
     [finding] = _check(checker, record, tmp_path)
@@ -163,7 +163,7 @@ def test_audience_is_a_logical_target_of_an_audience_record(
     checker: Checker, tmp_path: Path, fixture: str, audience: object, valid: bool
 ) -> None:
     """
-    Under both versions of the contract, the audience is the logical target of a record, naming no
+    Under every version of the contract, the audience is the logical target of a record, naming no
     unit; a link is rejected.
 
     Ekthesis resolves no target: `anagraphe targets check` reports a target naming no record, or a
@@ -174,7 +174,7 @@ def test_audience_is_a_logical_target_of_an_audience_record(
     findings = {(f.rule, str(f.field)) for f in _check(checker, record, tmp_path)}
     expected = {("schema-conformance", "exposition.audience")}
     assert {f for f in findings if f[0] == "schema-conformance"} == (set() if valid else expected)
-    for contract in ("ekthesis:exposition@3", "ekthesis:exposition@1"):
+    for contract in ("ekthesis:exposition@4", "ekthesis:exposition@3", "ekthesis:exposition@1"):
         schema = packaged_resources().schemas.schemas[contract]
         field = schema["$defs"]["exposition"]["properties"]["audience"]
         assert field["x-target-contract"] == ["ekthesis:audience"]
@@ -222,7 +222,9 @@ def test_reference_to_another_record_is_a_logical_target(
 @pytest.mark.parametrize(
     ("contract", "field", "contracts"),
     [
+        ("ekthesis:exposition@4", ("glossary",), ["onomasia:glossary"]),
         ("ekthesis:exposition@3", ("glossary",), ["onomasia:glossary"]),
+        ("ekthesis:exposition@3", ("venue-constraints", "oneOf", 0), ["ekthesis:constraints"]),
         ("ekthesis:exposition@1", ("glossary",), ["onomasia:glossary"]),
         ("ekthesis:exposition@1", ("venue-constraints", "oneOf", 0), ["ekthesis:constraints"]),
         ("ekthesis:exposition@1", ("exports", "items"), ["ekthesis:export"]),

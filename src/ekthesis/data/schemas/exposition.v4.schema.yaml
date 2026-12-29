@@ -1,0 +1,230 @@
+# Argument record of one exposition, checked by `ekthesis check`.
+# The keywords `x-registry` and `x-role` belong to ekthesis, whose decision on the argument record
+# states their meaning; `x-identifier`, `x-target-contract` and `x-units` belong to Anagraphe, and
+# `x-kind` to Ekphrasis. A field naming an item of the record lists under `x-units` the arrays of
+# the record whose items it may name.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: exposition.v4.schema.yaml
+title: Exposition
+description: >-
+  An argument record states the ideas that an exposition presents, the rhetorical relations
+  between them, and the parts that present them in order.
+type: object
+additionalProperties: false
+required: [_schema, exposition, ideas, parts]
+x-identifier: exposition.id
+properties:
+  _schema:
+    const: 'ekthesis:exposition@4'
+    title: Schema
+    description: identifier of the contract that the record follows
+    examples: ['ekthesis:exposition@4']
+  exposition:
+    $ref: '#/$defs/exposition'
+    title: Exposition
+    description: >-
+      the identity of the exposition, and the records that fix its reader and its constraints
+  ideas:
+    type: array
+    x-kind: records
+    minItems: 1
+    items: {$ref: '#/$defs/idea'}
+    title: Ideas
+    description: every idea that the exposition presents, each referenced or authored
+  relations:
+    type: array
+    x-kind: table
+    items: {$ref: '#/$defs/relation'}
+    title: Relations
+    description: the rhetorical relations that the exposition asserts between its ideas
+  parts:
+    type: array
+    x-kind: records
+    minItems: 1
+    items: {$ref: '#/$defs/part'}
+    title: Parts
+    description: the parts of the exposition, in reading order
+
+$defs:
+  identifier:
+    type: string
+    pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
+    x-kind: label
+    description: an identifier in lower kebab-case
+
+  record-identifier:
+    type: string
+    pattern: '^[a-z0-9]+([-_][a-z0-9]+)*$'
+    x-kind: label
+    description: an identifier in lower case, whose segments are joined by hyphens or underscores
+
+  exposition:
+    type: object
+    additionalProperties: false
+    required: [id, title, source-bound]
+    properties:
+      id:
+        $ref: '#/$defs/record-identifier'
+        title: Identifier
+        description: identifier of the exposition, unique among the records of a project
+        examples: [example-project_poster_2030-05_venue]
+      title:
+        type: string
+        minLength: 1
+        x-kind: markdown-line
+        title: Title
+        description: title of the exposition, as its reader meets it
+        examples: ['How does a dough rise?']
+      source-bound:
+        type: boolean
+        x-role: source-bound
+        title: Bound to its sources
+        description: >-
+          whether the exposition presents the content of its sources, so that each idea about its
+          subject, such as the objects of an inquiry or the behaviour of a program, must reference a
+          unit of a source
+        examples: [true]
+      audience:
+        $ref: 'https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target'
+        x-target-contract: ['ekthesis:audience']
+        required: [id]
+        not: {required: [unit]}
+        title: Audience
+        description: >-
+          the logical target of the record of the audience for which the exposition is written,
+          naming no unit
+        examples:
+          - {id: bread-bakers}
+          - {repository: lab, id: bread-bakers}
+      glossary:
+        $ref: 'https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target'
+        x-target-contract: ['onomasia:glossary']
+        required: [id]
+        not: {required: [unit]}
+        title: Glossary
+        description: >-
+          the logical target of the glossary record that fixes the terms of the exposition, naming
+          no unit
+        examples:
+          - {id: project-glossary}
+          - {repository: lab, id: shared-glossary}
+      constraints:
+        type: array
+        minItems: 1
+        uniqueItems: true
+        items:
+          $ref: 'https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target'
+          required: [id]
+          title: Target of constraints
+          description: >-
+            the logical target of a record that states constraints, or of one unit of such a
+            record, whatever the contract of the record
+        title: Constraints
+        description: >-
+          the records, or the units of records, that state the constraints binding the exposition,
+          such as the rules of its venue, each named by its logical target
+        examples:
+          - [{id: constraints_submission_2030-05_venue}]
+          - [{id: constraints_submission_2030-05_venue}, {id: house-style, unit: figures}]
+
+  idea:
+    type: object
+    additionalProperties: false
+    required: [id, statement, kind]
+    x-identifier: id
+    oneOf:
+      - title: Referenced idea
+        description: an idea stated by a record or a unit of a source, which the logical target designates
+        required: [source]
+      - title: Authored idea
+        description: an idea written by the author, of one kind of the registry of authored kinds
+        not: {required: [source]}
+        properties:
+          kind: {x-registry: authored-kinds}
+    properties:
+      id:
+        $ref: '#/$defs/identifier'
+        title: Identifier
+        description: identifier of the idea, unique among the ideas of the record
+        examples: [dough-ratio]
+      statement:
+        type: string
+        minLength: 1
+        x-kind: markdown
+        title: Statement
+        description: the idea in one sentence, as the exposition presents it
+        examples: ['A dough ratio is the weight of water over the weight of flour.']
+      source:
+        $ref: 'https://github.com/esther-poniatowski/anagraphe/schemas/addressing.v1.schema.yml#/$defs/target'
+        title: Source
+        description: >-
+          for a referenced idea, the logical target of the record or the unit that states the idea:
+          a note by the id of its frontmatter, and a unit of a note by its block anchor
+        examples: [{id: dough-ratio, unit: definition}]
+      kind:
+        $ref: '#/$defs/identifier'
+        title: Kind
+        description: >-
+          for an authored idea, its kind in the registry of authored kinds; for a referenced idea,
+          the kind of its unit in the source, which no registry of ekthesis closes
+        examples: [illustration, claim]
+
+  relation:
+    type: object
+    additionalProperties: false
+    required: [source, relation, target]
+    properties:
+      source:
+        $ref: '#/$defs/identifier'
+        x-units: [ideas]
+        x-role: relation-source
+        title: Source
+        description: >-
+          identifier of the satellite of a mononuclear relation, or of the first nucleus of a
+          multinuclear relation
+        examples: [bread-illustration]
+      relation:
+        $ref: '#/$defs/identifier'
+        x-registry: relations
+        title: Relation
+        description: the relation in the registry of rhetorical relations
+        examples: [elaboration]
+      target:
+        $ref: '#/$defs/identifier'
+        x-units: [ideas]
+        x-role: relation-target
+        title: Target
+        description: >-
+          identifier of the nucleus of a mononuclear relation, or of the second nucleus of a
+          multinuclear relation
+        examples: [dough-ratio]
+
+  part:
+    type: object
+    additionalProperties: false
+    required: [id, title, ideas]
+    x-identifier: id
+    properties:
+      id:
+        $ref: '#/$defs/identifier'
+        title: Identifier
+        description: identifier of the part, unique among the parts of the record
+        examples: [problem]
+      title:
+        type: string
+        minLength: 1
+        x-kind: markdown-line
+        title: Title
+        description: title of the part, as its reader meets it
+        examples: [Problem]
+      ideas:
+        type: array
+        x-kind: list
+        x-units: [ideas]
+        minItems: 1
+        items:
+          $ref: '#/$defs/identifier'
+          description: identifier of an idea that the part presents
+        title: Ideas
+        description: the ideas that the part presents, in reading order
+        examples: [[dough-ratio, bread-illustration]]

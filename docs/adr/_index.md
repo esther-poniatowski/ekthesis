@@ -26,4 +26,4 @@ Records the decisions that later work on `ekthesis` must respect, so that a read
 
 ## Venues
 
-- [Venue constraints](constraints.md): decides what a constraints record holds, how the record of an exposition names it, and which tool checks it
+- [Venue constraints](constraints.md): decides what a constraints record holds, how the record of an exposition names the constraints that bind it, and which tool checks them
