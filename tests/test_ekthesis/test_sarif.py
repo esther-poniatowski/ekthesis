@@ -11,14 +11,14 @@ from typing import Any
 import pytest
 import yaml
 from anagraphe_read import parse_field_path
-from elenchos.profile import identities, violations
+from elenchos_profile import identities, log_text, violations
 from typer.testing import CliRunner
 
 from ekthesis.check import Checker
 from ekthesis.cli import app
 from ekthesis.errors import ResourceError
 from ekthesis.layout import FieldPath
-from ekthesis.resources import Resources
+from ekthesis.resources import Resources, packaged_resources
 from ekthesis.rules import RULES
 from ekthesis.sarif import sarif_log
 
@@ -344,9 +344,11 @@ def test_record_of_any_contract_breaking_its_schema_makes_the_run_incomplete(
 
 
 @pytest.mark.parametrize("record", [path for path in RECORDS if "schema-conformance" not in path])
-def test_run_applying_every_rule_holds_no_invocation(in_fixtures: Path, record: str) -> None:
-    """A complete run omits the invocations, which the profile leaves optional."""
-    assert "invocations" not in single_run(sarif(record))
+def test_run_applying_every_rule_declares_a_successful_invocation(
+    in_fixtures: Path, record: str
+) -> None:
+    """A complete run declares one successful invocation, as the writer writes every run."""
+    assert single_run(sarif(record))["invocations"] == [{"executionSuccessful": True}]
 
 
 @pytest.mark.parametrize("defect", DEFECTS)
@@ -395,6 +397,9 @@ def test_check_without_resources_writes_a_failed_run(
     assert invocation["executionSuccessful"] is False
     [notification] = invocation["toolExecutionNotifications"]
     assert notification["message"]["text"].endswith("planted defect of a schema")
+    # The expected text comes from the writer, from the reason of the stop alone: a text read back
+    # from the output would keep any order of its members.
+    assert output == log_text(sarif_log([], in_fixtures, stopped=notification["message"]["text"]))
     code, output = run_check("valid.yml")
     assert code == 3
     assert "error: cannot read the resources of ekthesis" in output
@@ -410,6 +415,17 @@ def test_output_option_writes_the_log_to_a_file(in_fixtures: Path, tmp_path: Pat
     assert output == ""
     assert target.read_text(encoding="utf-8") == run_check("--format", "sarif", *RECORDS)[1]
     assert code == run_check(*RECORDS)[0]
+
+
+def test_sarif_output_holds_the_text_of_the_writer(in_fixtures: Path, tmp_path: Path) -> None:
+    """The standard output and the file of `--output` hold the canonical text of the writer, in
+    UTF-8. The expected text comes from the reports of the check, not from the output read back."""
+    reports = Checker(packaged_resources()).reports([Path(record) for record in RECORDS])
+    expected = log_text(sarif_log(reports, in_fixtures))
+    assert run_check("--format", "sarif", *RECORDS)[1] == expected
+    target = tmp_path / "ekthesis.sarif"
+    run_check("--format", "sarif", "--output", str(target), *RECORDS)
+    assert target.read_bytes() == expected.encode("utf-8")
 
 
 def test_short_output_option_writes_the_text_lines_to_a_file(

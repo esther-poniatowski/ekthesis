@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 import yaml
-from elenchos.profile import violations
+from elenchos_profile import violations
 from typer.testing import CliRunner
 
 from ekthesis.check import Checker

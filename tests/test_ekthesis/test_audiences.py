@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 import yaml
-from elenchos.profile import violations
+from elenchos_profile import violations
 from typer.testing import CliRunner
 
 from ekthesis.audiences import AUDIENCE_CONTRACT, AUDIENCE_RULES

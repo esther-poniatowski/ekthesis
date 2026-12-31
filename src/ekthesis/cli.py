@@ -30,12 +30,12 @@ typer.Typer
     Library for building CLI applications: https://typer.tiangolo.com/
 """
 
-import json
 from enum import StrEnum
 from pathlib import Path
 from typing import NoReturn
 
 import typer
+from elenchos_profile import log_text
 
 from . import info, __version__
 from .audiences import AUDIENCE_CONTRACT, AUDIENCE_CONTRACTS, load_audience
@@ -259,15 +259,15 @@ def _emit(
 ) -> None:
     """Write the findings of `reports`, as text lines closed by `summary` or as a SARIF log."""
     if output_format is OutputFormat.SARIF:
-        lines = [json.dumps(sarif_log(reports, base), indent=2, ensure_ascii=False)]
+        text = log_text(sarif_log(reports, base))
     else:
         lines = [finding.format() for report in reports for finding in report.findings]
         lines.append(summary)
+        text = "".join(f"{line}\n" for line in lines)
     if output is None:
-        for line in lines:
-            typer.echo(line)
+        typer.echo(text, nl=False)
     else:
-        _write(output, "".join(f"{line}\n" for line in lines))
+        _write(output, text)
 
 
 def _resources(
@@ -299,21 +299,21 @@ def _stop(reason: str, output_format: OutputFormat, output: Path | None, base: P
     the text format writes `reason` to the standard error.
     """
     if output_format is OutputFormat.SARIF:
-        log = json.dumps(sarif_log([], base, stopped=reason), indent=2, ensure_ascii=False)
+        text = log_text(sarif_log([], base, stopped=reason))
         if output is None:
-            typer.echo(log)
+            typer.echo(text, nl=False)
         else:
-            _write(output, f"{log}\n")
+            _write(output, text)
     else:
         typer.echo(f"error: {reason}", err=True)
     raise typer.Exit(code=EXIT_ENVIRONMENT)
 
 
 def _write(path: Path, text: str) -> None:
-    """Write `text` to `path`, creating its parent directories, or exit with the code 2."""
+    """Write `text` to `path` in UTF-8, creating its parent directories, or exit with the code 2."""
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8")
+        path.write_bytes(text.encode("utf-8"))
     except OSError as error:
         typer.echo(f"cannot write the output {path}: {error}", err=True)
         raise typer.Exit(code=2) from None

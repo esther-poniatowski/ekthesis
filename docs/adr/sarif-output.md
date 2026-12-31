@@ -3,7 +3,7 @@ tags:
   - decision
 status: accepted
 created: 2026-10-31
-revised: 2026-12-06
+revised: 2026-12-31
 index: "[Architecture decisions](docs/adr/_index.md)"
 aliases:
   - SARIF output of the check
@@ -34,7 +34,9 @@ Otherwise the resource is `path:<path>`. The identifier is read even when the re
 
 **Rules.** The driver describes every rule of the check, with its summary and its severity as default level, whether or not the run reports a finding of that rule. ^rules
 
-**Completeness.** A record that cannot be read, or that fails `schema-conformance`, is checked by no other rule, since those rules read the record through the layout of its schema. A record whose schema declares a layout that the check cannot read, such as one role held by two fields, fails `schema-layout`, and is checked by no rule of its contract. A run that holds such a record is therefore incomplete. It declares one invocation whose `executionSuccessful` is `false`, with one notification of level `error` per such record, naming the record, the rule that it fails and the skipped rules. When the schemas or the registries of `ekthesis` cannot be read, `ekthesis check` and `ekthesis scope-table` read no record: the log then holds the same failed invocation, with one notification stating the error, and no results, and the exit status is 3, which the [command-line conventions of Keystone](https://github.com/esther-poniatowski/keystone/blob/main/docs/internals/cli-conventions.md#exit-statuses) give to an environment that prevented the command. A run that applies every rule to every record writes no invocation, which the profile leaves optional. ^completeness
+**Completeness.** A record that cannot be read, or that fails `schema-conformance`, is checked by no other rule, since those rules read the record through the layout of its schema. A record whose schema declares a layout that the check cannot read, such as one role held by two fields, fails `schema-layout`, and is checked by no rule of its contract. A run that holds such a record is therefore incomplete. It declares one invocation whose `executionSuccessful` is `false`, with one notification of level `error` per such record, naming the record, the rule that it fails and the skipped rules. When the schemas or the registries of `ekthesis` cannot be read, `ekthesis check` and `ekthesis scope-table` read no record: the log then holds the same failed invocation, with one notification stating the error, and no results, and the exit status is 3, which the [command-line conventions of Keystone](https://github.com/esther-poniatowski/keystone/blob/main/docs/internals/cli-conventions.md#exit-statuses) give to an environment that prevented the command. A complete run declares one invocation with `executionSuccessful` set to `true` (amended on 2026-12-31). ^completeness
+
+**Writer.** The package `elenchos-profile` builds the log from the findings of the check. That package writes the text in the canonical form of the profile (amended on 2026-12-31). ^writer
 
 **Output path.** The option `-o`, `--output PATH` writes the output to a file, creating its missing parent directories, in place of the standard output. Under the command-line conventions of the workspace, it writes the text lines as well as the log. An output that cannot be written ends the command with the exit code 2, outside the exit statuses that a consumer declares, so the gate reports the check as failed. ^output
 
@@ -56,7 +58,6 @@ Otherwise the resource is `path:<path>`. The identifier is read even when the re
 | A root found from the enclosing Git repository | No dependence on the working directory | A record outside any repository would have no root, and a submodule would make the root ambiguous |
 | The object that lacks a required property as locus, with the property in the discriminator | The locus names a node of the record | The profile gives a missing field the pointer of that field as locus, and the region of its closest existing ancestor |
 | A run declared complete when a record fails its schema | The run matches the exit code, which a schema error already makes non-zero | The other rules were not applied to that record, and the profile requires a run that skips rules to declare a failed invocation |
-| A successful invocation written on every complete run | Every log states its completeness | The profile leaves it optional, and the absence of a failed invocation already declares a complete run |
 
 ## Consequences
 

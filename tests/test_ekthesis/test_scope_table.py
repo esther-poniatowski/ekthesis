@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 import yaml
 from jsonschema import Draft202012Validator
-from elenchos.profile import violations
+from elenchos_profile import violations
 from typer.testing import CliRunner
 
 from ekthesis.audiences import load_audience
@@ -254,7 +254,7 @@ def test_errors_of_the_records_yield_one_sarif_result(
     assert result["ruleId"] == "scope-table-derivable"
     assert "1 audience record holds errors" in result["message"]["text"]
     assert result["locations"][0]["logicalLocations"] == [{"name": "path:scope-table.yml"}]
-    assert "invocations" not in log["runs"][0]
+    assert log["runs"][0]["invocations"] == [{"executionSuccessful": True}]
 
 
 def test_warnings_of_the_records_are_not_repeated(tmp_path: Path) -> None:
