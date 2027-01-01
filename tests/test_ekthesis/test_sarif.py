@@ -311,36 +311,49 @@ def test_missing_field_of_the_root_has_no_region(
 # --- Completeness of the run -----------------------------------------------------------------------
 
 
-def test_record_breaking_its_schema_makes_the_run_incomplete(in_fixtures: Path) -> None:
-    """A record that skips rules yields one failed invocation, with an error naming the record."""
+def test_record_breaking_its_schema_keeps_the_run_complete(in_fixtures: Path) -> None:
+    """A record that breaks its schema skips the rules of its contract, and its findings of
+    `schema-conformance` locate it, so the run is complete and the other records keep their
+    results."""
     log = sarif("valid.yml", "planted/schema-conformance.yml", "planted/registry-membership.yml")
     assert violations(log) == []
-    invocations: list[Any] = single_run(log)["invocations"]  # type: ignore[assignment]
-    [invocation] = invocations
-    assert invocation["executionSuccessful"] is False
-    [notification] = invocation["toolExecutionNotifications"]
-    assert notification["level"] == "error"
-    assert "planted/schema-conformance.yml" in notification["message"]["text"]
-    assert results(log), "the results detected before the stop are kept"
+    assert single_run(log)["invocations"] == [{"executionSuccessful": True}]
+    assert {"schema-conformance", "registry-membership"} <= {
+        result["ruleId"] for result in results(log)
+    }
 
 
-def test_record_of_any_contract_breaking_its_schema_makes_the_run_incomplete(
+def test_unreadable_record_is_reported_as_a_target(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A record that cannot be read yields one result of `target/unreadable-record` at level
+    `error`, the other records keep their results, and the run is complete."""
+    for name in ("valid.yml", "planted/registry-membership.yml"):
+        (tmp_path / Path(name).name).write_text((FIXTURES / name).read_text())
+    (tmp_path / "broken.yml").write_text("ideas: [unclosed\n")
+    monkeypatch.chdir(tmp_path)
+    alone = {result["ruleId"] for result in results(sarif("registry-membership.yml"))}
+    log = sarif("valid.yml", "registry-membership.yml", "broken.yml")
+    assert violations(log) == []
+    assert single_run(log)["invocations"] == [{"executionSuccessful": True}]
+    [unread] = [result for result in results(log) if result["ruleId"] == "target/unreadable-record"]
+    assert (logical_name(unread), unread["level"]) == ("path:broken.yml", "error")
+    others = {result["ruleId"] for result in results(log)} - {"target/unreadable-record"}
+    assert others == alone
+
+
+def test_record_of_any_contract_breaking_its_schema_keeps_the_run_complete(
     tmp_path: Path,
 ) -> None:
-    """A record of a contract that no rule reads makes the run incomplete when it breaks its
-    schema."""
+    """A record of a contract that no rule reads keeps the run complete when it breaks its schema,
+    since its findings of `schema-conformance` locate it."""
     path = tmp_path / "record.yml"
     path.write_text(f"_schema: '{OTHER_CONTRACT}'\nvalue: 1\n")
     reports = Checker(contract_without_rules(tmp_path)).reports([path])
     log = sarif_log(reports, tmp_path)
     assert violations(log) == []
-    invocations: list[Any] = single_run(log)["invocations"]  # type: ignore[assignment]
-    [invocation] = invocations
-    assert invocation["executionSuccessful"] is False
-    [notification] = invocation["toolExecutionNotifications"]
-    assert notification["message"]["text"] == (
-        "record.yml fails the rule schema-conformance, so no other rule was applied to it"
-    )
+    assert single_run(log)["invocations"] == [{"executionSuccessful": True}]
+    assert {result["ruleId"] for result in results(log)} == {"schema-conformance"}
 
 
 @pytest.mark.parametrize("record", [path for path in RECORDS if "schema-conformance" not in path])

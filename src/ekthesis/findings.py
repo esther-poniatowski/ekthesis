@@ -48,7 +48,9 @@ class Rule:
     Attributes
     ----------
     identifier : str
-        Stable identifier of the rule, in lower kebab-case.
+        Stable identifier of the rule, in lower kebab-case, prefixed by `target/` for the rule on a
+        record that the check cannot analyze, as the findings profile of Elenchos reserves that
+        namespace.
     summary : str
         One sentence stating what the rule requires of a record.
     severity : Severity

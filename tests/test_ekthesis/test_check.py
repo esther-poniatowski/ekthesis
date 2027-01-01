@@ -311,11 +311,11 @@ def test_record_of_a_contract_without_rules_is_checked_against_its_schema(
 
 
 def test_unreadable_record_is_reported(checker: Checker, tmp_path: Path) -> None:
-    """A record that is no YAML fails the schema rule on the whole record."""
+    """A record that is no YAML yields the rule on an unanalyzed target, on the whole record."""
     path = tmp_path / "record.yml"
     path.write_text("ideas: [unclosed\n")
     [finding] = checker.check_record(path)
-    assert (finding.rule, str(finding.field)) == ("schema-conformance", "")
+    assert (finding.rule, str(finding.field)) == ("target/unreadable-record", "")
 
 
 @pytest.mark.parametrize(

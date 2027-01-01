@@ -50,9 +50,10 @@ CONSTRAINTS_RULES : tuple of Rule
 CONTRACT_RULES : Mapping of str to tuple of Rule
     The rules applied to a record of each contract once it conforms to its schema.
 RULES : tuple of Rule
-    Every rule of `ekthesis`, with its summary and the severity of its findings: the rules on the
-    schema of a record, the rules on argument records, the rule on the units of a constraints
-    record, the rules on audience records, and the rules on a scope table.
+    Every rule of `ekthesis`, with its summary and the severity of its findings: the rule on a
+    record that cannot be read, the rules on the schema of a record, the rules on argument
+    records, the rule on the units of a constraints record, the rules on audience records, and the
+    rules on a scope table.
 RECORD_RULES : tuple of callables
     The rules applied to an argument record that conforms to its schema, in order.
 LAYOUT_RULES : Mapping of str to tuple of callables
@@ -89,6 +90,11 @@ CONSTRAINTS_CONTRACTS: tuple[str, ...] = (CONSTRAINTS_CONTRACT,)
 SCHEMA_CONFORMANCE = Rule(
     "schema-conformance",
     "The record names a known contract and validates against its schema.",
+    Severity.ERROR,
+)
+TARGET_UNREADABLE_RECORD = Rule(
+    "target/unreadable-record",
+    "The file of the record can be read and parsed as YAML, so that the check can analyze it.",
     Severity.ERROR,
 )
 SCHEMA_LAYOUT = Rule(
@@ -432,6 +438,7 @@ CONTRACT_RULES: Mapping[str, tuple[Rule, ...]] = {
 }
 
 RULES: tuple[Rule, ...] = (
+    TARGET_UNREADABLE_RECORD,
     SCHEMA_CONFORMANCE,
     SCHEMA_LAYOUT,
     DISTINCT_KEYS,

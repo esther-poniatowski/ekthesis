@@ -40,6 +40,7 @@ from .rules import (
     LAYOUT_RULES,
     SCHEMA_CONFORMANCE,
     SCHEMA_LAYOUT,
+    TARGET_UNREADABLE_RECORD,
     BoundRecord,
     distinct_keys,
     schema_conformance,
@@ -51,8 +52,17 @@ SKIPPED_ON_UNKNOWN_CONTRACT: tuple[str, ...] = tuple(
 )
 """Rules that a record naming no known contract is not checked by: the rules of every contract."""
 
-STOPPING_RULES: tuple[str, ...] = (SCHEMA_CONFORMANCE.identifier, SCHEMA_LAYOUT.identifier)
+STOPPING_RULES: tuple[str, ...] = (
+    TARGET_UNREADABLE_RECORD.identifier,
+    SCHEMA_CONFORMANCE.identifier,
+    SCHEMA_LAYOUT.identifier,
+)
 """Rules whose finding stops the check of a record, which then skips the rules of its contract."""
+
+INCOMPLETE_RULES: tuple[str, ...] = (SCHEMA_LAYOUT.identifier,)
+"""Rules whose finding makes the run incomplete: each reports a schema that the check cannot read,
+an input that the check declares. A record that cannot be read, or that breaks its schema, keeps
+the run complete, since a finding of level `error` locates it."""
 
 
 @dataclass(frozen=True)
@@ -92,12 +102,21 @@ class RecordReport:
     def stopping_rule(self) -> str | None:
         """
         Return the rule whose finding stopped the check of the record, so that the check is
-        partial: `schema-conformance` when the record cannot be read or breaks its schema, and
-        `schema-layout` when the check cannot read the schema of its contract. Return `None` when
-        no rule stopped the check.
+        partial: `target/unreadable-record` when the record cannot be read, `schema-conformance`
+        when it breaks its schema, and `schema-layout` when the check cannot read the schema of its
+        contract. Return `None` when no rule stopped the check.
         """
         found = {finding.rule for finding in self.findings}
         return next((rule for rule in STOPPING_RULES if rule in found), None)
+
+    @property
+    def incomplete_rule(self) -> str | None:
+        """
+        Return the rule whose finding makes the run incomplete, `schema-layout` when the check
+        cannot read the schema of the contract of the record, or `None` otherwise.
+        """
+        found = {finding.rule for finding in self.findings}
+        return next((rule for rule in INCOMPLETE_RULES if rule in found), None)
 
 
 @dataclass(frozen=True)
@@ -177,10 +196,10 @@ class Checker:
             data, node = parse(path)
         except (OSError, UnicodeDecodeError, yaml.YAMLError) as error:
             finding = Finding(
-                SCHEMA_CONFORMANCE.identifier,
+                TARGET_UNREADABLE_RECORD.identifier,
                 path,
                 FieldPath(),
-                SCHEMA_CONFORMANCE.severity,
+                TARGET_UNREADABLE_RECORD.severity,
                 f"cannot read the record: {error}",
             )
             return _Reading(RecordReport(path, None, (finding,), SKIPPED_ON_UNKNOWN_CONTRACT), None)

@@ -17,12 +17,15 @@ finding of the profile per finding of the check:
   absent field, and no region when that node is the whole record;
 - `discriminator` gives the discriminator.
 
-A run holding a record that fails `schema-conformance` or `schema-layout` is incomplete, whatever
-the contract of the record, since no other rule of its contract reads that record. The invocation
-of such a run fails, with one notification of level `error` per such record. When the schemas or
-the registries of `ekthesis` cannot be read, the check reads no record. Its run fails with one
-notification stating the error, and holds no results. The gate alone writes `fingerprints` and
-`suppressions`, so the log holds neither.
+A record that the check cannot read yields a result of `target/unreadable-record`, a rule of the
+namespace that the profile reserves for a target left unanalyzed. A record that breaks its schema
+skips the other rules of its contract, since its findings of `schema-conformance` locate it. Both
+records keep the run complete. A run holding a record that fails `schema-layout` is incomplete,
+since the check cannot read the schema of its contract, an input that the check declares. The
+invocation of such a run fails, with one notification of level `error` per such record. When the
+schemas or the registries of `ekthesis` cannot be read, the check reads no record. Its run fails
+with one notification stating the error, and holds no results. The gate alone writes
+`fingerprints` and `suppressions`, so the log holds neither.
 
 Functions
 ---------
@@ -126,7 +129,7 @@ def sarif_log(
         _finding(finding, report, root) for report in reports for finding in report.findings
     ]
     partial = [
-        _stopped_text(report, root) for report in reports if report.stopping_rule is not None
+        _stopped_text(report, root) for report in reports if report.incomplete_rule is not None
     ]
     outcome: profile.Complete | profile.Incomplete = (
         profile.Incomplete(partial) if partial else profile.Complete()
@@ -137,7 +140,7 @@ def sarif_log(
 def _stopped_text(report: RecordReport, root: Path) -> str:
     """State the rule that stopped the check of a record, and the rules skipped on it."""
     return (
-        f"{repository_path(report.path, root)} fails the rule {report.stopping_rule}, "
+        f"{repository_path(report.path, root)} fails the rule {report.incomplete_rule}, "
         f"so {_skipped_text(report)}"
     )
 
